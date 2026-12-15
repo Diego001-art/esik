@@ -13,10 +13,8 @@ from pages import catalog, home  # noqa: E402
 
 
 def main():
-    pages = home.pages() + catalog.pages()
-    paths = [p for p, _ in pages]
-    if len(paths) != len(set(paths)):
-        sys.exit("Ошибка: повторяющиеся пути страниц (проверьте slug в data/)")
+    import itertools
+    pages = itertools.chain(home.pages(), catalog.pages())
 
     # CNAME создаёт GitHub при подключении домена: пересборка не должна его стирать
     cname = OUT / "CNAME"
@@ -26,8 +24,11 @@ def main():
     if keep is not None:
         cname.write_bytes(keep)
 
-    urls = []
+    urls, seen = [], set()
     for path, html in pages:
+        if path in seen:
+            sys.exit(f"Ошибка: повторяющийся путь {path}")
+        seen.add(path)
         file = OUT / path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(html, encoding="utf-8")
@@ -42,7 +43,7 @@ def main():
     (OUT / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
     (OUT / ".nojekyll").touch()
-    print(f"Готово: {len(pages)} страниц, в sitemap {len(urls)} -> {OUT}")
+    print(f"Готово: {len(seen)} страниц, в sitemap {len(urls)} -> {OUT}")
 
 
 if __name__ == "__main__":
