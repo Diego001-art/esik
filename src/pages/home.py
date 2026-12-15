@@ -34,20 +34,8 @@ WHY = [
     ("Выездная установка", "При +10 °C и выше без осадков или в тёплом помещении, паркинге, гараже."),
 ]
 
-# Иллюстрация: автомобиль спереди с лобовым стеклом и бликом
-CAR = '''<svg class="car" viewBox="0 0 480 260" role="img" aria-label="Автомобиль с новым лобовым стеклом">
-<defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe6ff" stop-opacity=".55"/><stop offset="1" stop-color="#4a86b8" stop-opacity=".18"/></linearGradient>
-<clipPath id="ws"><path d="M137 46q103-14 206 0l42 82q-145-17-290 0z"/></clipPath></defs>
-<ellipse cx="240" cy="238" rx="205" ry="10" fill="#000" opacity=".35"/>
-<g fill="#0d1014"><rect x="70" y="190" width="52" height="46" rx="12"/><rect x="358" y="190" width="52" height="46" rx="12"/></g>
-<path fill="#343d49" d="M128 38q112-18 224 0 12 3 19 15l42 80q32 12 32 40v35q0 11-11 11H46q-11 0-11-11v-35q0-28 32-40l42-80q7-12 19-15z"/>
-<path fill="url(#gl)" stroke="#9fd0f5" stroke-width="2" d="M137 46q103-14 206 0l42 82q-145-17-290 0z"/>
-<g clip-path="url(#ws)"><path class="glint" d="M60 150 130 10h46l-70 140zM125 150l70-140h12l-70 140z" fill="#fff" opacity=".28"/></g>
-<path d="M165 128l70-18M262 124l68-20" stroke="#15191f" stroke-width="3" stroke-linecap="round"/>
-<path fill="#343d49" d="M78 112 44 104q-10 0-8 10l6 10h30zM402 112l34-8q10 0 8 10l-6 10h-30z"/>
-<path fill="#e9f4ff" d="m58 158 70 8-6 18-60-6zM422 158l-70 8 6 18 60-6z"/>
-<rect x="164" y="162" width="152" height="32" rx="9" fill="#15191f"/><path d="M176 173h128M184 183h112" stroke="#4b5665" stroke-width="3"/>
-<path d="M52 204h376" stroke="#f28c28" stroke-width="3" opacity=".8"/></svg>'''
+def _photo(name, alt, w, h):
+    return f'<img class="photo" src="assets/img/{name}.webp" alt="{alt}" width="{w}" height="{h}" loading="lazy" data-reveal>'
 
 
 def _section(ident, title, lead, content, cls=""):
@@ -67,7 +55,6 @@ def _home():
 <h1>Лобовое стекло с&nbsp;заменой <em>8900&nbsp;₽</em> под&nbsp;ключ!</h1>
 <p class="lead">Боковое 5900&nbsp;₽, заднее 7900&nbsp;₽. В стоимость включено всё: автостекло, установка, расходные материалы премиум-класса.</p>
 <p class="hero-note">Узнайте, подходит ли ваш автомобиль под спецпредложение!</p>
-{CAR}
 </div>
 <div class="panel"><h2>Заполните форму и получите 10% скидку на услуги!</h2>{lead_form()}</div>
 </div></section>'''
@@ -77,7 +64,7 @@ def _home():
             f'<li><a href="https://yandex.ru/maps/?text={quote("Москва, " + a)}" target="_blank" rel="noopener">{a}</a></li>'
             for a in addresses) + "</ul></article>" for area, addresses in CENTERS.items()) + "</div>"
 
-    prices = '<div class="grid">' + "".join(
+    prices = '<img class="glass" src="assets/img/steklo.webp" alt="Лобовое стекло" width="330" height="248" loading="lazy"><div class="grid">' + "".join(
         f'<article class="card price-card" data-reveal><h3 class="card-title">{name}</h3>'
         f'<p class="price">от {value} ₽</p><p>{note}</p>'
         + (f'<p class="card-meta">{brands}</p>' if brands else "") + "</article>"
@@ -90,12 +77,12 @@ def _home():
         ("Приедем сами", "Вам не придётся доставлять авто в сервис и тратить время на пробки и очередь."),
         ("Экономите время", "Плотный график и некогда ехать в автосервис? Мастер приедет к вам."),
         ("Сервис", "Инструмент с собой: лобовое, заднее, боковое."),
-    ]) + '<p class="actions"><a class="btn btn-primary" href="#order">Оформить выезд</a></p>'
+    ]) + '<p class="actions"><a class="btn btn-primary" href="#order">Оформить выезд</a></p>' + _photo("vyezd", "Выездная замена лобового стекла на Audi", 1280, 949)
 
     about = '''<div class="about" data-reveal><div><p>«Новое Автостекло» — профессиональный сервис по замене стёкол в Москве.
 Более 70 000 стёкол в наличии на все модели, оригинальные и от Saint-Gobain Sekurit, Pilkington, AGC, Splintex, Guardian, Hanglass.</p>
 <blockquote>«Ваше разбитое стекло — наша головная боль!»</blockquote></div>
-<p class="stat"><b>70 000+</b>стёкол в наличии</p></div>'''
+<p class="stat"><b>70 000+</b>стёкол в наличии</p></div>''' + _photo("voditel", "Водитель за рулём", 1280, 855)
 
     catalog = '''<div class="container"><div class="teaser" data-reveal><div><h2 class="section-title">Подбор по автомобилю</h2>
 </div><a class="btn btn-primary" href="auto/index.html">Открыть каталог</a></div></div>'''

@@ -129,3 +129,8 @@ body{padding-bottom:calc(65px + env(safe-area-inset-bottom))}
  .header-phone span{display:inline}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* фото со старого сайта */
+.hero{position:relative;background:linear-gradient(90deg,rgba(15,18,24,.86) 0,rgba(15,18,24,.55) 50%,rgba(15,18,24,.15) 100%),url(img/hero.webp) 62% center/cover,var(--ink)}
+@media(max-width:900px){.hero{background:linear-gradient(180deg,rgba(15,18,24,.45) 0,rgba(15,18,24,.9) 420px,var(--ink) 100%),url(img/hero.webp) 66% top/auto 440px no-repeat,var(--ink)}.hero-text{padding-top:230px}}
+.photo{display:block;width:100%;height:auto;max-height:460px;object-fit:cover;border-radius:20px;margin-top:28px}
+.glass{display:block;width:min(260px,70%);height:auto;margin:0 auto 20px;mix-blend-mode:multiply}
