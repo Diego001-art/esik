@@ -32,17 +32,11 @@ def lead_form(car_prefill='', glass_prefill=''):
     def options(items, selected=''):
         return ''.join(f'<option{" selected" if i == selected else ""}>{escape(i)}</option>' for i in items)
 
-    centers = ["Север", "Юг", "Запад", "Восток", "Выезд от 1000 ₽", "Доставка 500 ₽"]
     return f'''<form class="lead-form" action="{WA}" method="get">
-<label class="wide">Марка и модель<input name="car" value="{escape(car_prefill)}" placeholder="Например, Toyota Camry" required></label>
-<label>Год<input name="year" inputmode="numeric" pattern="(19|20)[0-9]{{2}}" maxlength="4" placeholder="2019"></label>
-<label>Тип стекла<select name="glass">{options(glasses, chosen)}</select></label>
-<fieldset class="wide seg"><legend>Что нужно</legend>
-<label><input type="radio" name="action" value="Заменить" checked><span>Заменить</span></label>
-<label><input type="radio" name="action" value="Купить"><span>Купить</span></label></fieldset>
-<label class="wide">Установочный центр<select name="center">{options(centers)}</select></label>
+<label class="wide">Марка, модель и год<input name="car" value="{escape(car_prefill)}" placeholder="Например, Toyota Camry 2019" required></label>
+<label class="wide">Какое стекло<select name="glass">{options(glasses, chosen)}</select></label>
 <label class="wide">Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" pattern="[0-9+() \\-]{{10,20}}" required></label>
-<button class="btn btn-primary wide" type="submit">Узнать стоимость</button>
+<button class="btn btn-primary wide" type="submit">Узнать цену со скидкой 10%</button>
 <p class="form-status wide" role="status">Заявка откроется в WhatsApp</p>
 <p class="consent wide">Отправляя заявку, вы даёте согласие на <a href="__ROOT__privacy/index.html">обработку персональных данных</a>.</p>
 </form>'''
@@ -60,7 +54,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None):
     home = root + "index.html"
     nav = ''.join(f'<a href="{href}">{name}</a>' for name, href in (
         ("Цены", home + "#prices"), ("Каталог авто", root + "auto/index.html"),
-        ("Контакты", home + "#centers"), ("Подбор стекла", home + "#order"), ("Выезд", home + "#visit")))
+        ("Адреса", home + "#centers"), ("Выезд", home + "#visit"), ("Заявка", home + "#order")))
     crumbs = ''
     if breadcrumbs:
         items = ''.join(

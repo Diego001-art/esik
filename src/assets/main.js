@@ -27,6 +27,12 @@
       .forEach(el => { el.hidden = !el.dataset.name.toLowerCase().includes(q); });
   }));
 
+  // Кнопка у цены сразу выбирает нужное стекло в форме
+  $$('a[data-glass]').forEach(a => a.addEventListener('click', () => {
+    const select = document.querySelector('#order select[name=glass]');
+    if (select) select.value = a.dataset.glass;
+  }));
+
   $$('.lead-form').forEach(form => {
     const status = form.querySelector('.form-status');
     if (FORM_ENDPOINT) status.textContent = '';
@@ -34,9 +40,7 @@
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       if (!FORM_ENDPOINT) {
-        const text = ['Заявка с сайта', `Автомобиль: ${data.car}`, data.year && `Год: ${data.year}`,
-          `Стекло: ${data.glass}`, `Нужно: ${data.action}`, `Центр: ${data.center}`, `Телефон: ${data.phone}`]
-          .filter(Boolean).join('\n');
+        const text = ['Заявка с сайта (скидка 10%)', `Автомобиль: ${data.car}`, `Стекло: ${data.glass}`, `Телефон: ${data.phone}`].join('\n');
         const url = `${WA}?text=${encodeURIComponent(text)}`;
         const win = open(url, '_blank');
         if (win) win.opener = null; else location.href = url;

@@ -3,9 +3,9 @@ import json
 from urllib.parse import quote
 
 try:
-    from layout import render, lead_form, PHONE
+    from layout import render, lead_form, PHONE, PHONE_TEXT
 except ImportError:
-    from src.layout import render, lead_form, PHONE
+    from src.layout import render, lead_form, PHONE, PHONE_TEXT
 
 TITLE = "Замена лобового стекла в Москве | Новое Автостекло"
 DESCRIPTION = "Купить лобовое стекло в Москве с заменой для автомобиля недорого! Автостекла с установкой и заменой. Гарантия 5 лет."
@@ -18,24 +18,23 @@ CENTERS = {
     "Северо-Запад": ["2-й Митинский переулок 2", "Зелёная 70а", "Василия Петушкова 3к3с1"],
 }
 
-PRICES = [
-    ("Лобовое эконом", 3900, "Российское производство", "SpektrGlass, KMK, Steklolux, Lemson, BSG"),
-    ("Лобовое оптимальное", 4900, "Китай и Турция", "XYG, Benson, FYG (Fuyao), SAT, Olimpia"),
-    ("Лобовое премиум", 6900, "Европа и Япония", "Pilkington, Saint-Gobain Sekurit, Splintex, AGC, NordGlass"),
-    ("Боковые", 1500, "Передние, задние опускные и кузовные в наличии", ""),
-    ("Задние", 2900, "С подогревом", ""),
-    ("Установка", 2000, "Клеи, молдинги, уплотнения европейских производителей", ""),
+OFFERS = [
+    ("Лобовое", "Лобовое под ключ", "8900 ₽"),
+    ("Боковое", "Боковое под ключ", "5900 ₽"),
+    ("Заднее", "Заднее под ключ", "7900 ₽"),
 ]
 
-WHY = [
-    ("Специализация", "Замена лобового стекла — наша специализация, любая проблема со стеклом решается быстро, качественно, по выгодным ценам."),
-    ("Работа под ключ", "Молдинги, скотч, датчики дождя — всё входит в стоимость."),
-    ("Гарантия 5 лет", "Профессиональный инструмент, соблюдение технологии."),
-    ("Выездная установка", "При +10 °C и выше без осадков или в тёплом помещении, паркинге, гараже."),
+TIERS = [
+    ("Эконом", 3900, "Россия: SpektrGlass, KMK, Steklolux, Lemson, BSG"),
+    ("Оптимальное", 4900, "Китай, Турция: XYG, Benson, FYG, SAT, Olimpia"),
+    ("Премиум", 6900, "Европа, Япония: Pilkington, Sekurit, Splintex, AGC, NordGlass"),
 ]
 
-def _photo(name, alt, w, h):
-    return f'<img class="photo" src="assets/img/{name}.webp" alt="{alt}" width="{w}" height="{h}" loading="lazy" data-reveal>'
+STEPS = [
+    ("Оставьте заявку", "Марка, модель, год и телефон."),
+    ("Узнайте цену", "Менеджер свяжется, подберёт стекло и назовёт стоимость."),
+    ("Замените стекло", "В установочном центре или с выездом к вам. Гарантия 5 лет."),
+]
 
 
 def _section(ident, title, lead, content, cls=""):
@@ -44,48 +43,40 @@ def _section(ident, title, lead, content, cls=""):
             f'<h2 class="section-title">{title}</h2>{lead}{content}</div></section>')
 
 
-def _cards(items, cls="grid"):
-    return f'<div class="{cls}">' + "".join(
-        f'<article class="card" data-reveal><h3 class="card-title">{t}</h3>{f"<p>{d}</p>" if d else ""}</article>' for t, d in items) + "</div>"
-
-
 def _home():
     hero = f'''<section id="hero" class="hero"><div class="container">
 <div class="hero-text">
-<h1>Лобовое стекло с&nbsp;заменой <em>8900&nbsp;₽</em> под&nbsp;ключ!</h1>
-<p class="lead">Боковое 5900&nbsp;₽, заднее 7900&nbsp;₽. В стоимость включено всё: автостекло, установка, расходные материалы премиум-класса.</p>
-<p class="hero-note">Узнайте, подходит ли ваш автомобиль под спецпредложение!</p>
+<h1>Замена лобового стекла <em>8900&nbsp;₽</em> под&nbsp;ключ</h1>
+<p class="lead">Стекло, установка и расходные материалы уже в цене.</p>
+<ul class="checks hero-checks"><li>Гарантия 5 лет</li><li>17 установочных центров в Москве</li><li>Выезд мастера к вам</li><li>Более 70 000 стёкол в наличии</li></ul>
+<p class="actions"><a class="btn btn-ghost" href="tel:{PHONE}">Позвонить: {PHONE_TEXT}</a></p>
 </div>
-<div class="panel"><h2>Заполните форму и получите 10% скидку на услуги!</h2>{lead_form()}</div>
+<div class="panel"><h2>Узнайте цену для вашего авто</h2>{lead_form()}</div>
 </div></section>'''
 
+    offers = '<div class="grid offers">' + "".join(
+        f'<article class="card price-card" data-reveal><h3 class="card-title">{name}</h3><p class="price">{price}</p>'
+        f'<a class="btn btn-primary" href="#order" data-glass="{glass}">Заказать</a></article>'
+        for glass, name, price in OFFERS) + "</div>"
+    tiers = '<h3 class="sub">Только лобовое стекло, без установки</h3><ul class="tiers">' + "".join(
+        f'<li><b>{name}</b><span>{brands}</span><em>от {value} ₽</em></li>' for name, value, brands in TIERS) + \
+        '</ul><p class="card-meta">Отдельно: боковые от 1500 ₽, задние с подогревом от 2900 ₽, установка от 2000 ₽. ' \
+        '<a href="auto/index.html">Подбор по марке автомобиля</a></p>'
+
+    steps = '<ol class="grid steps">' + "".join(
+        f'<li class="card" data-reveal><h3 class="card-title">{t}</h3><p>{d}</p></li>' for t, d in STEPS) + "</ol>"
+
+    visit = '''<div class="split"><div data-reveal><h2 class="section-title">Приедем и заменим на месте</h2>
+<p class="lead">Не нужно ехать в сервис и стоять в очереди. Инструмент у мастера с собой.</p>
+<ul class="checks"><li>Выезд по Москве от 1000 ₽, за МКАД по согласованию</li>
+<li>От +10 °C без осадков или в гараже, паркинге</li><li>Та же гарантия 5 лет</li></ul>
+<p class="actions"><a class="btn btn-primary" href="#order">Вызвать мастера</a></p></div>
+<img class="photo" src="assets/img/vyezd.webp" alt="Выездная замена лобового стекла на Audi" width="1280" height="949" loading="lazy" data-reveal></div>'''
+
     centers = '<div class="grid centers">' + "".join(
-        f'<article class="card" data-reveal><h3 class="card-title">{area}</h3><ul>' + "".join(
+        f'<details class="card"><summary>{area}<small>адресов: {len(addresses)}</small></summary><ul>' + "".join(
             f'<li><a href="https://yandex.ru/maps/?text={quote("Москва, " + a)}" target="_blank" rel="noopener">{a}</a></li>'
-            for a in addresses) + "</ul></article>" for area, addresses in CENTERS.items()) + "</div>"
-
-    prices = '<img class="glass" src="assets/img/steklo.webp" alt="Лобовое стекло" width="330" height="248" loading="lazy"><div class="grid">' + "".join(
-        f'<article class="card price-card" data-reveal><h3 class="card-title">{name}</h3>'
-        f'<p class="price">от {value} ₽</p><p>{note}</p>'
-        + (f'<p class="card-meta">{brands}</p>' if brands else "") + "</article>"
-        for name, value, note, brands in PRICES) + \
-        '</div><p class="actions"><a class="btn btn-primary" href="#order">Рассчитать стоимость</a></p>'
-
-    visit = '''<ul class="checks" data-reveal>
-<li>Не ниже +10 °C без осадков или в помещении</li><li>Гарантия 5 лет</li>
-<li>Выезд по Москве от 1000 ₽</li><li>Возможен выезд за МКАД — обсуждается с менеджером</li></ul>''' + _cards([
-        ("Приедем сами", "Вам не придётся доставлять авто в сервис и тратить время на пробки и очередь."),
-        ("Экономите время", "Плотный график и некогда ехать в автосервис? Мастер приедет к вам."),
-        ("Сервис", "Инструмент с собой: лобовое, заднее, боковое."),
-    ]) + '<p class="actions"><a class="btn btn-primary" href="#order">Оформить выезд</a></p>' + _photo("vyezd", "Выездная замена лобового стекла на Audi", 1280, 949)
-
-    about = '''<div class="about" data-reveal><div><p>«Новое Автостекло» — профессиональный сервис по замене стёкол в Москве.
-Более 70 000 стёкол в наличии на все модели, оригинальные и от Saint-Gobain Sekurit, Pilkington, AGC, Splintex, Guardian, Hanglass.</p>
-<blockquote>«Ваше разбитое стекло — наша головная боль!»</blockquote></div>
-<p class="stat"><b>70 000+</b>стёкол в наличии</p></div>''' + _photo("voditel", "Водитель за рулём", 1280, 855)
-
-    catalog = '''<div class="container"><div class="teaser" data-reveal><div><h2 class="section-title">Подбор по автомобилю</h2>
-</div><a class="btn btn-primary" href="auto/index.html">Открыть каталог</a></div></div>'''
+            for a in addresses) + "</ul></details>" for area, addresses in CENTERS.items()) + "</div>"
 
     order = f'<div class="panel" data-reveal>{lead_form()}</div>'
 
@@ -97,15 +88,11 @@ def _home():
 
     return "".join([
         hero,
-        _section("centers", "17 установочных центров по Москве.",
-                 "Удобное расположение. Запишитесь по телефону или оставьте заявку.", centers),
-        _section("prices", "Стоимость",
-                 "В наличии лобовые автостёкла на любой бюджет, а также боковые, кузовные и задние.", prices, "alt"),
-        _section("why", "Почему выбирают нас?", "", _cards(WHY, "grid grid-4")),
-        _section("visit", "Выездная установка", "", visit, "dark"),
-        _section("about", "О нас", "", about),
-        f'<section id="catalog" class="section">{catalog}</section>',
-        _section("order", "Подберите стекло сейчас", "Менеджер свяжется с вами в ближайшее время.", order, "alt order"),
+        _section("prices", "Цены под ключ", "Стекло, установка и материалы включены.", offers + tiers, "alt"),
+        _section("how", "Как заменить стекло", "", steps),
+        f'<section id="visit" class="section dark"><div class="container">{visit}</div></section>',
+        _section("centers", "17 установочных центров по Москве", "Выберите свой округ.", centers),
+        _section("order", "Получите цену и скидку 10%", "Менеджер свяжется с вами в ближайшее время.", order, "alt order"),
         f'<script type="application/ld+json">{ld}</script>',
     ])
 
