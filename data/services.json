@@ -1,0 +1,9 @@
+{
+  "services": [
+    {"slug": "zamena-lobovogo", "name": "Замена лобового стекла", "title_template": "Замена лобового стекла {brand} {model} {years}", "glass": "Лобовое", "price_from": 3900},
+    {"slug": "zamena-zadnego", "name": "Замена заднего стекла", "title_template": "Замена заднего стекла {brand} {model} {years}", "glass": "Заднее", "price_from": 2900},
+    {"slug": "zamena-bokovogo", "name": "Замена бокового стекла", "title_template": "Замена бокового стекла {brand} {model} {years}", "glass": "Боковое", "price_from": 1500},
+    {"slug": "zamena-kuzovnogo", "name": "Замена кузовного стекла", "title_template": "Замена кузовного стекла {brand} {model} {years}", "glass": "Боковое", "price_from": 1500},
+    {"slug": "remont-skola", "name": "Ремонт скола", "title_template": "Ремонт скола на стекле {brand} {model} {years}", "glass": "Лобовое", "price_from": null, "draft": true}
+  ]
+}
