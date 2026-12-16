@@ -1,4 +1,6 @@
 """Общий каркас страниц и форма заявки."""
+import zlib
+from pathlib import Path
 from html import escape
 
 PHONE, PHONE_TEXT = "+79685818141", "8 (968) 581-81-41"
@@ -50,6 +52,14 @@ ym(90028859,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvi
 <noscript><div><img src="https://mc.yandex.ru/watch/90028859" style="position:absolute;left:-9999px" alt=""></div></noscript>'''
 
 
+def _ver(name):
+    data = (Path(__file__).resolve().parent / "assets" / name).read_bytes()
+    return f"{name}?v={zlib.crc32(data):08x}"
+
+
+_CSS, _JS = _ver("style.css"), _ver("main.js")
+
+
 def render(title, description, body, root, noindex=False, breadcrumbs=None):
     home = root + "index.html"
     nav = ''.join(f'<a href="{href}">{name}</a>' for name, href in (
@@ -72,7 +82,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None):
 <meta name="description" content="{escape(description)}">
 <meta name="yandex-verification" content="368d9930246af13e">
 {robots}<meta name="theme-color" content="#15191f">
-<link rel="stylesheet" href="{root}assets/style.css">
+<link rel="stylesheet" href="{root}assets/{_CSS}">
 </head>
 <body>
 <a class="skip" href="#main">К содержимому</a>
@@ -98,7 +108,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None):
 <a class="fab-tg" href="{TG}" aria-label="Telegram">{icon("tg")}</a>
 </div>
 <div class="bottombar"><a class="btn btn-primary" {call}>{icon("phone")}Позвонить</a><a class="btn btn-wa" href="{WA}">{icon("wa")}WhatsApp</a></div>
-<script src="{root}assets/main.js"></script>
+<script src="{root}assets/{_JS}"></script>
 {_METRIKA}
 </body>
 </html>
