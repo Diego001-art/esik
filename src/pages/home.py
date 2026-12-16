@@ -1,5 +1,6 @@
 """Главная и политика персональных данных."""
 import json
+import math
 from urllib.parse import quote
 
 try:
@@ -74,21 +75,67 @@ ICONS = {
 }
 
 
+def _dial(kind, width, view, center, r_in, r_out, step):
+    """Полукруг-«спидометр»: пять секторов, номера на красной кромке, точки на границах."""
+    cx, cy = center
+    wide = kind == "wide"
+
+    def pt(r, deg):
+        a = math.radians(deg)
+        return f"{cx + r * math.sin(a):.1f} {cy + r * math.cos(a):.1f}"
+
+    def place(r, deg):
+        x, y = pt(r, deg).split()
+        return f'translate({x} {y}) rotate({-deg})'
+
+    top, bottom = view
+    left, right = -width, 2 * width
+    # тёмное поле снаружи окружности
+    field = (f"M{left} {top - 200}H{right}V{bottom + 200}H{left}Z"
+             f"M{cx - r_in} {cy}a{r_in} {r_in} 0 1 0 {2 * r_in} 0a{r_in} {r_in} 0 1 0 {-2 * r_in} 0Z")
+    segs = ""
+    for i, (num, label, ico, word, title, text, zone, glass) in enumerate(SLIDES):
+        t = (i - 2) * step
+        a, b = t - step / 2, t + step / 2
+        wedge = (f"M{pt(r_in, a)}A{r_in} {r_in} 0 0 0 {pt(r_in, b)}L{pt(r_out, b)}"
+                 f"A{r_out} {r_out} 0 0 1 {pt(r_out, a)}Z")
+        first, second = label.split(" ", 1)
+        if wide:
+            inner = (f'<text class="num" text-anchor="middle" transform="{place(r_in - 26, t)}">{num}</text>'
+                     f'<g transform="{place(r_in + 50, t)}"><g transform="translate(-30 -18) scale(1.5)" class="ico">{ICONS[ico]}</g></g>'
+                     f'<g transform="{place(r_in + 100, t)}"><text class="lbl" text-anchor="middle">{first.upper()}</text>'
+                     f'<text class="lbl" text-anchor="middle" y="22">{second.upper()}</text></g>')
+        else:
+            inner = (f'<text class="num" text-anchor="middle" transform="{place(r_in - 15, t)}">{num}</text>'
+                     f'<g transform="{place(r_in + 27, t)}"><g transform="translate(-15 -9) scale(.75)" class="ico">{ICONS[ico]}</g></g>'
+                     f'<g transform="{place(r_in + 51, t)}"><text class="lbl" text-anchor="middle">{first.upper()}</text>'
+                     f'<text class="lbl" text-anchor="middle" y="11">{second.upper()}</text></g>')
+        on = i == 0
+        segs += (f'<g class="dseg{" on" if on else ""}" role="button" tabindex="0" aria-pressed="{str(on).lower()}" '
+                 f'aria-label="{label}" data-i="{i}" data-angle="{-t}" data-word="{word}" data-title="{title}" '
+                 f'data-text="{text}" data-target="{zone}" data-glass="{glass}"><path class="wedge" d="{wedge}"/>{inner}</g>')
+    marks = "".join(f'<circle class="mark" cx="{pt(r_in, (i - 1.5) * step).split()[0]}" cy="{pt(r_in, (i - 1.5) * step).split()[1]}" r="{4 if wide else 2.5}"/>' for i in range(4))
+    rays = "".join(f'<path class="ray" d="M{pt(r_in - (150 if wide else 60), (i - 1.5) * step)}L{pt(r_in, (i - 1.5) * step)}"/>' for i in range(4))
+    nx, ny = pt(r_in, 0).split()
+    return (f'<svg class="gauge {kind}" viewBox="0 {top} {width} {bottom - top}">'
+            f'<defs><linearGradient id="hot-{kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0121b"/>'
+            f'<stop offset="1" stop-color="#3a1114"/></linearGradient></defs>{rays}'
+            f'<path class="field" fill-rule="evenodd" d="{field}"/>{segs}'
+            f'<circle class="rim" cx="{cx}" cy="{cy}" r="{r_in}"/>{marks}'
+            f'<g class="needle" style="transform-origin:{cx}px {cy}px;transform:rotate({2 * step}deg)">'
+            f'<circle cx="{nx}" cy="{ny}" r="{9 if wide else 3.5}"/></g></svg>')
+
+
 def _showroom():
     zones = "".join(
         f'<g class="zone{" on" if key == "front" else ""}" data-zone="{key}">' +
         "".join(f'<path d="{d}"/>' for d in paths) + "</g>" for key, paths in ZONES.items())
-    tabs = "".join(
-        f'<button type="button" class="dseg{" on" if i == 0 else ""}" aria-pressed="{"true" if i == 0 else "false"}" '
-        f'data-word="{word}" data-title="{title}" data-text="{text}" data-target="{zone}" data-glass="{glass}">'
-        f'<span class="num">{num}</span><svg viewBox="0 0 40 24" aria-hidden="true">{ICONS[ico]}</svg>'
-        f'<span class="dseg-label">{label}</span></button>'
-        for i, (num, label, ico, word, title, text, zone, glass) in enumerate(SLIDES))
+    dial = _dial("wide", 1280, (250, 790), (640, -160), 766, 950, 16) + _dial("narrow", 375, (0, 190), (187.5, -150), 204, 330, 17)
     dots = "".join(f'<a href="#{i}" aria-label="{n}"></a>' for i, n in (
         ("hero", "Начало"), ("order", "Заявка"), ("prices", "Цены"), ("visit", "Выезд"), ("centers", "Адреса")))
     first = SLIDES[0]
     return f'''<section id="hero" class="showroom">
-<nav class="dots" aria-label="Разделы страницы">{dots}</nav>
+<nav class="dots" aria-label="Разделы страницы">{dots}</nav><span class="dots right" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 <div class="stage">
 <div class="plate"><span class="word" aria-hidden="true">{first[3]}</span></div>
 <div class="car-view"><img src="assets/img/car.webp" alt="Красный спорткар, вид сверху" width="1460" height="700" fetchpriority="high">
@@ -96,7 +143,7 @@ def _showroom():
 </div>
 <div class="caption" aria-live="polite"><h1>{first[4]}</h1><p>{first[5]}</p>
 <a class="btn btn-primary" href="#order" data-glass="Лобовое">Узнать цену со скидкой 10%</a></div>
-<div class="dial">{tabs}</div>
+{dial}
 </section>'''
 
 

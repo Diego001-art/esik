@@ -32,8 +32,14 @@
   if (room) {
     const word = room.querySelector('.word'), caption = room.querySelector('.caption');
     const select = () => document.querySelector('#order select[name=glass]');
+    $$('.dseg', room).forEach(seg => seg.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seg.dispatchEvent(new MouseEvent('click')); }
+    }));
     $$('.dseg', room).forEach(seg => seg.addEventListener('click', () => {
-      $$('.dseg', room).forEach(x => { x.classList.toggle('on', x === seg); x.setAttribute('aria-pressed', x === seg); });
+      $$('.dseg', room).forEach(x => { const on = x.dataset.i === seg.dataset.i; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      // бегунок спидометра переезжает к выбранному сектору
+      $$('.gauge', room).forEach(g => { const d = g.querySelector(`.dseg[data-i="${seg.dataset.i}"]`);
+        g.querySelector('.needle').style.transform = `rotate(${d.dataset.angle}deg)`; });
       $$('.zone', room).forEach(z => z.classList.toggle('on', z.dataset.zone === seg.dataset.target));
       word.textContent = seg.dataset.word;
       caption.querySelector('h1').innerHTML = seg.dataset.title;
