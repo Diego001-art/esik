@@ -56,6 +56,65 @@
     if (select) select.value = a.dataset.glass;
   }));
 
+  // Выбор машины: бренд → модель → год. Без скрипта остаётся обычное текстовое поле.
+  const forms = $$('.lead-form').filter(f => f.querySelector('.car-text input') && !f.querySelector('.car-text input').value);
+  if (forms.length) {
+    const script = document.createElement('script');
+    script.src = document.querySelector('script[src*="main.js"]').src.replace('main.js', 'cars.js');
+    script.onload = () => forms.forEach(carPicker);
+    document.head.append(script);
+  }
+
+  function carPicker(form) {
+    const box = form.querySelector('.car-text'), input = box.querySelector('input');
+    const make = title => {
+      const label = document.createElement('label'), select = document.createElement('select');
+      label.className = 'car-pick';
+      label.append(title, select);
+      select.required = true;
+      box.before(label);
+      return select;
+    };
+    const brand = make('Бренд'), model = make('Модель'), year = make('Год');
+    const fill = (select, hint, items) => {
+      select.replaceChildren(new Option(hint, ''), ...items);
+      select.disabled = !items.length;
+    };
+    const group = (title, list) => {
+      const g = document.createElement('optgroup');
+      g.label = title;
+      g.append(...list.map(c => new Option(c[1], window.CARS.indexOf(c))));
+      return g;
+    };
+    fill(brand, 'Выберите бренд', [group('Популярные', window.CARS.filter(c => c[0])), group('Все бренды', window.CARS), new Option('Другая машина', 'other')]);
+    fill(model, 'Модель', []);
+    fill(year, 'Год', []);
+    box.hidden = true;
+    input.required = false;
+
+    const sync = () => {
+      input.value = brand.value && model.value && year.value
+        ? `${window.CARS[brand.value][1]} ${model.selectedOptions[0].text} ${year.value}` : '';
+    };
+    brand.addEventListener('change', () => {
+      const other = brand.value === 'other';
+      box.hidden = !other;
+      input.required = other;
+      input.value = '';
+      [model, year].forEach(s => { s.parentElement.hidden = other; s.required = !other; });
+      fill(model, 'Модель', other || !brand.value ? [] : window.CARS[brand.value][2].map((m, i) => new Option(m[0], i)));
+      fill(year, 'Год', []);
+    });
+    model.addEventListener('change', () => {
+      const [, from, to] = model.value === '' ? [] : window.CARS[brand.value][2][model.value];
+      const years = [];
+      for (let y = to; from && y >= from; y--) years.push(new Option(y));
+      fill(year, 'Год', years);
+      sync();
+    });
+    year.addEventListener('change', sync);
+  }
+
   $$('.lead-form').forEach(form => {
     const status = form.querySelector('.form-status');
     if (FORM_ENDPOINT) status.textContent = '';

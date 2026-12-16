@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Сборка сайта в docs/:  python3 build.py"""
+import json
 import re, shutil, sys
 from pathlib import Path
 
@@ -21,6 +22,12 @@ def main():
     keep = cname.read_bytes() if cname.exists() else None
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(ROOT / "src" / "assets", OUT / "assets")
+    # список машин для выбора в форме: [популярный, марка, [[модель, с, по], ...]]
+    brands = json.loads((ROOT / "data" / "db.json").read_text(encoding="utf-8"))
+    cars = [[b["popular"], b["name"], [[m["name"], m["from"], m["to"]] for m in b["models"]]]
+            for b in sorted(brands, key=lambda b: b["name"].lower()) if b["models"]]
+    (OUT / "assets" / "cars.js").write_text(
+        "window.CARS=" + json.dumps(cars, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if keep is not None:
         cname.write_bytes(keep)
 

@@ -35,7 +35,7 @@ def lead_form(car_prefill='', glass_prefill=''):
         return ''.join(f'<option{" selected" if i == selected else ""}>{escape(i)}</option>' for i in items)
 
     return f'''<form class="lead-form" action="{WA}" method="get">
-<label class="wide">Марка, модель и год<input name="car" value="{escape(car_prefill)}" placeholder="Например, Toyota Camry 2019" required></label>
+<label class="wide car-text">Марка, модель и год<input name="car" value="{escape(car_prefill)}" placeholder="Например, Toyota Camry 2019" required></label>
 <label class="wide">Какое стекло<select name="glass">{options(glasses, chosen)}</select></label>
 <label class="wide">Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" pattern="[0-9+() \\-]{{10,20}}" required></label>
 <button class="btn btn-primary wide" type="submit">Узнать цену со скидкой 10%</button>
