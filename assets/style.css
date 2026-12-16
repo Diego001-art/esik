@@ -265,3 +265,9 @@ body:has(.showroom) .panel{--line:#dfe3e9}
 
 .grid.centers{display:flex;flex-wrap:wrap}.centers>details{flex:1 1 220px}
 .showroom .plate{background:linear-gradient(160deg,#c8434a,#c41a22 60%,#bd141c)}
+
+/* выбор машины: бренд, модель, год */
+.lead-form{grid-template-columns:repeat(6,minmax(0,1fr))}
+.lead-form>*,.lead-form label.wide{grid-column:1/-1}
+.lead-form select:disabled{opacity:.55}
+@media(min-width:768px){.lead-form>.car-pick{grid-column:span 2}.lead-form>label.wide:not(.car-text){grid-column:span 3}}
