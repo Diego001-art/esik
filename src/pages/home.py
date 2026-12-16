@@ -91,7 +91,7 @@ def _dial(kind, width, view, center, r_in, r_out, step):
     top, bottom = view
     left, right = -width, 2 * width
     # тёмное поле снаружи окружности
-    field = (f"M{left} {top - 200}H{right}V{bottom + 200}H{left}Z"
+    field = (f"M{left} {top - 900}H{right}V{bottom + 200}H{left}Z"
              f"M{cx - r_in} {cy}a{r_in} {r_in} 0 1 0 {2 * r_in} 0a{r_in} {r_in} 0 1 0 {-2 * r_in} 0Z")
     segs = ""
     for i, (num, label, ico, word, title, text, zone, glass) in enumerate(SLIDES):
@@ -101,10 +101,10 @@ def _dial(kind, width, view, center, r_in, r_out, step):
                  f"A{r_out} {r_out} 0 0 1 {pt(r_out, a)}Z")
         first, second = label.split(" ", 1)
         if wide:
-            inner = (f'<text class="num" text-anchor="middle" transform="{place(r_in - 26, t)}">{num}</text>'
-                     f'<g transform="{place(r_in + 50, t)}"><g transform="translate(-30 -18) scale(1.5)" class="ico">{ICONS[ico]}</g></g>'
-                     f'<g transform="{place(r_in + 100, t)}"><text class="lbl" text-anchor="middle">{first.upper()}</text>'
-                     f'<text class="lbl" text-anchor="middle" y="22">{second.upper()}</text></g>')
+            inner = (f'<text class="num" text-anchor="middle" transform="{place(r_in + 34, t)}">{num}</text>'
+                     f'<g transform="{place(r_in + 62, t)}"><g transform="translate(-24 -15) scale(1.2)" class="ico">{ICONS[ico]}</g></g>'
+                     f'<g transform="{place(r_in + 102, t)}"><text class="lbl" text-anchor="middle">{first.upper()}</text>'
+                     f'<text class="lbl" text-anchor="middle" y="18">{second.upper()}</text></g>')
         else:
             inner = (f'<text class="num" text-anchor="middle" transform="{place(r_in - 15, t)}">{num}</text>'
                      f'<g transform="{place(r_in + 27, t)}"><g transform="translate(-15 -9) scale(.75)" class="ico">{ICONS[ico]}</g></g>'
@@ -130,7 +130,7 @@ def _showroom():
     zones = "".join(
         f'<g class="zone{" on" if key == "front" else ""}" data-zone="{key}">' +
         "".join(f'<path d="{d}"/>' for d in paths) + "</g>" for key, paths in ZONES.items())
-    dial = _dial("wide", 1280, (250, 790), (640, -160), 766, 950, 16) + _dial("narrow", 375, (0, 190), (187.5, -150), 204, 330, 17)
+    dial = _dial("wide", 1280, (300, 754), (640, -160), 766, 912, 18) + _dial("narrow", 375, (0, 190), (187.5, -150), 204, 330, 17)
     dots = "".join(f'<a href="#{i}" aria-label="{n}"></a>' for i, n in (
         ("hero", "Начало"), ("order", "Заявка"), ("prices", "Цены"), ("visit", "Выезд"), ("centers", "Адреса")))
     first = SLIDES[0]
