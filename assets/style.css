@@ -271,3 +271,9 @@ body:has(.showroom) .panel{--line:#dfe3e9}
 .lead-form>*,.lead-form label.wide{grid-column:1/-1}
 .lead-form select:disabled{opacity:.55}
 @media(min-width:768px){.lead-form>.car-pick{grid-column:span 2}.lead-form>label.wide:not(.car-text){grid-column:span 3}}
+.car-pick{font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+body:has(.showroom) .panel .car-pick label{color:#15191f}
+.brand-pick{position:relative}
+.brand-pick ul{position:absolute;left:0;right:0;top:100%;z-index:40;max-height:260px;overflow:auto;overscroll-behavior:contain;margin:4px 0 0;padding:4px;list-style:none;background:#fff;border:1.5px solid #dfe3e9;border-radius:10px;box-shadow:0 18px 40px -12px rgba(0,0,0,.35)}
+.brand-pick li{padding:9px 10px;border-radius:6px;color:#15191f;font-size:16px;font-weight:500;cursor:pointer}
+.brand-pick li:hover,.brand-pick li[aria-selected=true]{background:#f1f3f6}

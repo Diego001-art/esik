@@ -75,18 +75,11 @@
       box.before(label);
       return select;
     };
-    const brand = make('Бренд'), model = make('Модель'), year = make('Год');
+    const brand = brandSearch(box), model = make('Модель'), year = make('Год');
     const fill = (select, hint, items) => {
       select.replaceChildren(new Option(hint, ''), ...items);
       select.disabled = !items.length;
     };
-    const group = (title, list) => {
-      const g = document.createElement('optgroup');
-      g.label = title;
-      g.append(...list.map(c => new Option(c[1], window.CARS.indexOf(c))));
-      return g;
-    };
-    fill(brand, 'Выберите бренд', [group('Популярные', window.CARS.filter(c => c[0])), group('Все бренды', window.CARS), new Option('Другая машина', 'other')]);
     fill(model, 'Модель', []);
     fill(year, 'Год', []);
     box.hidden = true;
@@ -113,6 +106,79 @@
       sync();
     });
     year.addEventListener('change', sync);
+  }
+
+  // Поле бренда с поиском: по латинице и по-русски
+  function brandSearch(box) {
+    const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
+    const all = window.CARS.map((c, i) => ({ value: String(i), name: c[1], keys: [norm(c[1]), norm(c[3] || "")].filter(Boolean), popular: c[0] }));
+    const other = { value: 'other', name: 'Другая машина' };
+    const id = 'brand-' + Math.random().toString(36).slice(2, 8);
+    const wrap = document.createElement('div');
+    wrap.className = 'car-pick brand-pick';
+    wrap.innerHTML = `<label for="${id}">Бренд</label><input id="${id}" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-list" aria-autocomplete="list" autocomplete="off" placeholder="Начните вводить бренд" required><ul id="${id}-list" role="listbox" hidden></ul>`;
+    box.before(wrap);
+    const input = wrap.querySelector('input'), list = wrap.querySelector('ul');
+    const api = { value: '', parentElement: wrap, addEventListener: (type, fn) => wrap.addEventListener('brand', fn) };
+    let shown = [], active = -1;
+
+    const validate = () => input.setCustomValidity(api.value ? '' : 'Выберите бренд из списка');
+    const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+    const set = value => {
+      if (api.value === value) return;
+      api.value = value;
+      validate();
+      wrap.dispatchEvent(new Event('brand'));
+    };
+    const pick = item => { input.value = item.name; set(item.value); close(); };
+    const mark = i => {
+      active = i;
+      [...list.querySelectorAll('[role=option]')].forEach((li, n) => {
+        li.setAttribute('aria-selected', n === i);
+        if (n === i) { input.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); }
+      });
+    };
+    const render = query => {
+      const q = norm(query);
+      const found = q
+        ? all.filter(b => b.keys.some(k => k.includes(q))).sort((a, b) => b.keys.some(k => k.startsWith(q)) - a.keys.some(k => k.startsWith(q)))
+        : [...all.filter(b => b.popular), ...all.filter(b => !b.popular)];
+      shown = [...found, other];
+      list.replaceChildren(...shown.map((item, n) => {
+        const li = document.createElement('li');
+        li.id = `${id}-${n}`;
+        li.setAttribute('role', 'option');
+        li.textContent = item.name;
+        li.addEventListener('click', () => pick(item));
+        return li;
+      }));
+      list.hidden = false;
+      list.scrollTop = 0;
+      input.setAttribute('aria-expanded', 'true');
+      mark(q && found.length ? 0 : -1);
+    };
+
+    list.addEventListener('mousedown', e => e.preventDefault());
+    input.addEventListener('focus', () => { input.select(); render(''); });
+    input.addEventListener('click', () => list.hidden && render(''));
+    input.addEventListener('input', () => { set(''); render(input.value); });
+    input.addEventListener('blur', () => {
+      const exact = all.find(b => b.keys.includes(norm(input.value)));
+      if (!api.value && exact) pick(exact);
+      close();
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (list.hidden) return render('');
+        mark((active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length);
+      } else if (e.key === 'Enter' && !list.hidden) {
+        e.preventDefault();
+        if (shown[active]) pick(shown[active]);
+      } else if (e.key === 'Escape') close();
+    });
+    validate();
+    return api;
   }
 
   $$('.lead-form').forEach(form => {
