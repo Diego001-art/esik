@@ -43,16 +43,65 @@ def _section(ident, title, lead, content, cls=""):
             f'<h2 class="section-title">{title}</h2>{lead}{content}</div></section>')
 
 
-def _home():
-    hero = f'''<section id="hero" class="hero"><div class="container">
-<div class="hero-text">
-<h1>Замена лобового стекла <em>8900&nbsp;₽</em> под&nbsp;ключ</h1>
-<p class="lead">Стекло, установка и расходные материалы уже в цене.</p>
-<ul class="checks hero-checks"><li>Гарантия 5 лет</li><li>17 установочных центров в Москве</li><li>Выезд мастера к вам</li><li>Более 70 000 стёкол в наличии</li></ul>
-<p class="actions"><a class="btn btn-ghost" href="tel:{PHONE}">Позвонить: {PHONE_TEXT}</a></p>
+# подсветка стёкол в координатах картинки машины (1460x700)
+ZONES = {
+    "front": ["M768 163L952 133Q1036 250 1028 350Q1036 450 952 578L768 541Q800 350 768 163Z"],
+    "rear": ["M362 210L205 232Q142 262 142 352Q142 446 205 476L362 492Z"],
+    "side": ["M398 158L520 120L945 128L765 156Z", "M398 546L765 544L945 578L520 586Z"],
+}
+
+# номер, кнопка, значок, крупное слово, заголовок, подпись, зона, стекло в форме
+SLIDES = [
+    ("01", "Лобовое 8900 ₽", "front", "ЛОБОВОЕ", "Замена лобового стекла — 8900&nbsp;₽ под ключ",
+     "Стекло, установка и расходные материалы уже в цене.", "front", "Лобовое"),
+    ("02", "Заднее 7900 ₽", "rear", "ЗАДНЕЕ", "Замена заднего стекла — 7900&nbsp;₽ под ключ",
+     "Подберём стекло с подогревом на ваш автомобиль.", "rear", "Заднее"),
+    ("03", "Боковое 5900 ₽", "side", "БОКОВОЕ", "Замена бокового стекла — 5900&nbsp;₽ под ключ",
+     "Передние, задние опускные и кузовные стёкла.", "side", "Боковое"),
+    ("04", "Выезд мастера", "van", "ВЫЕЗД", "Заменим стекло там, где удобно вам",
+     "Выезд по Москве от 1000&nbsp;₽. Нужно от +10&nbsp;°C без осадков или гараж.", "front", "Лобовое"),
+    ("05", "Гарантия 5 лет", "shield", "ГАРАНТИЯ", "Гарантия на установку 5 лет",
+     "Клеи, молдинги и уплотнения от европейских производителей.", "front", "Лобовое"),
+]
+
+_CAR_ICON = "M5 17l3-9Q9 6 12 6h16q3 0 4 2l3 9Q20 13 5 17z"
+ICONS = {
+    "front": f'<path d="{_CAR_ICON}"/><path d="M9 15l3-6h16l3 6"/>',
+    "rear": f'<path d="{_CAR_ICON}"/><path d="M11 10h18M10 13h20"/>',
+    "side": '<path d="M4 18L14 6h14q4 0 5 4l2 8z"/><path d="M22 6v12"/>',
+    "van": '<path d="M3 6h21v12H3zM24 10h7l5 5v3H24"/><circle cx="10" cy="19" r="2.5"/><circle cx="29" cy="19" r="2.5"/>',
+    "shield": '<path d="M20 2l12 4v6q-2 8-12 11Q10 20 8 12V6z"/><path d="M14 12l4 4 8-8"/>',
+}
+
+
+def _showroom():
+    zones = "".join(
+        f'<g class="zone{" on" if key == "front" else ""}" data-zone="{key}">' +
+        "".join(f'<path d="{d}"/>' for d in paths) + "</g>" for key, paths in ZONES.items())
+    tabs = "".join(
+        f'<button type="button" class="dseg{" on" if i == 0 else ""}" aria-pressed="{"true" if i == 0 else "false"}" '
+        f'data-word="{word}" data-title="{title}" data-text="{text}" data-target="{zone}" data-glass="{glass}">'
+        f'<span class="num">{num}</span><svg viewBox="0 0 40 24" aria-hidden="true">{ICONS[ico]}</svg>'
+        f'<span class="dseg-label">{label}</span></button>'
+        for i, (num, label, ico, word, title, text, zone, glass) in enumerate(SLIDES))
+    dots = "".join(f'<a href="#{i}" aria-label="{n}"></a>' for i, n in (
+        ("hero", "Начало"), ("order", "Заявка"), ("prices", "Цены"), ("visit", "Выезд"), ("centers", "Адреса")))
+    first = SLIDES[0]
+    return f'''<section id="hero" class="showroom">
+<nav class="dots" aria-label="Разделы страницы">{dots}</nav>
+<div class="stage">
+<div class="plate"><span class="word" aria-hidden="true">{first[3]}</span></div>
+<div class="car-view"><img src="assets/img/car.webp" alt="Красный спорткар, вид сверху" width="1460" height="700" fetchpriority="high">
+<svg viewBox="0 0 1460 700" aria-hidden="true">{zones}</svg></div>
 </div>
-<div class="panel"><h2>Узнайте цену для вашего авто</h2>{lead_form()}</div>
-</div></section>'''
+<div class="caption" aria-live="polite"><h1>{first[4]}</h1><p>{first[5]}</p>
+<a class="btn btn-primary" href="#order" data-glass="Лобовое">Узнать цену со скидкой 10%</a></div>
+<div class="dial">{tabs}</div>
+</section>'''
+
+
+def _home():
+    hero = _showroom()
 
     offers = '<div class="grid offers">' + "".join(
         f'<article class="card price-card" data-reveal><h3 class="card-title">{name}</h3><p class="price">{price}</p>'
@@ -88,11 +137,11 @@ def _home():
 
     return "".join([
         hero,
+        _section("order", "Получите цену и скидку 10%", "Менеджер свяжется с вами в ближайшее время.", order, "alt order"),
         _section("prices", "Цены под ключ", "Стекло, установка и материалы включены.", offers + tiers, "alt"),
         _section("how", "Как заменить стекло", "", steps),
         f'<section id="visit" class="section dark"><div class="container">{visit}</div></section>',
         _section("centers", "17 установочных центров по Москве", "Выберите свой округ.", centers),
-        _section("order", "Получите цену и скидку 10%", "Менеджер свяжется с вами в ближайшее время.", order, "alt order"),
         f'<script type="application/ld+json">{ld}</script>',
     ])
 

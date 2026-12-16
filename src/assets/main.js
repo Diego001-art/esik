@@ -27,6 +27,23 @@
       .forEach(el => { el.hidden = !el.dataset.name.toLowerCase().includes(q); });
   }));
 
+  // Первый экран: пункты дуги меняют слово, текст и подсветку стекла
+  const room = document.querySelector('.showroom');
+  if (room) {
+    const word = room.querySelector('.word'), caption = room.querySelector('.caption');
+    const select = () => document.querySelector('#order select[name=glass]');
+    $$('.dseg', room).forEach(seg => seg.addEventListener('click', () => {
+      $$('.dseg', room).forEach(x => { x.classList.toggle('on', x === seg); x.setAttribute('aria-pressed', x === seg); });
+      $$('.zone', room).forEach(z => z.classList.toggle('on', z.dataset.zone === seg.dataset.target));
+      word.textContent = seg.dataset.word;
+      caption.querySelector('h1').innerHTML = seg.dataset.title;
+      caption.querySelector('p').innerHTML = seg.dataset.text;
+      caption.querySelector('a').dataset.glass = seg.dataset.glass;
+      [word, caption].forEach(el => { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); });
+      if (select()) select().value = seg.dataset.glass;
+    }));
+  }
+
   // Кнопка у цены сразу выбирает нужное стекло в форме
   $$('a[data-glass]').forEach(a => a.addEventListener('click', () => {
     const select = document.querySelector('#order select[name=glass]');
