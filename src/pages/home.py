@@ -130,7 +130,7 @@ def _showroom():
     zones = "".join(
         f'<g class="zone{" on" if key == "front" else ""}" data-zone="{key}">' +
         "".join(f'<path d="{d}"/>' for d in paths) + "</g>" for key, paths in ZONES.items())
-    dial = _dial("wide", 1280, (300, 754), (640, -160), 766, 912, 18) + _dial("narrow", 375, (0, 190), (187.5, -150), 204, 330, 17)
+    dial = _dial("wide", 1280, (300, 754), (640, -160), 766, 912, 12.6) + _dial("narrow", 375, (0, 190), (187.5, -150), 204, 330, 17)
     dots = "".join(f'<a href="#{i}" aria-label="{n}"></a>' for i, n in (
         ("hero", "Начало"), ("order", "Заявка"), ("prices", "Цены"), ("visit", "Выезд"), ("centers", "Адреса")))
     first = SLIDES[0]
