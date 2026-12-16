@@ -252,7 +252,7 @@ body:has(.showroom) .panel{--line:#dfe3e9}
  .word{font-size:clamp(48px,calc(var(--w)*.135),132px);line-height:1.2}
  .car-view{width:var(--w)}
  .caption{margin:4px auto 0;max-width:none;flex:none}
- .caption h1{font-size:clamp(20px,2.1vw,30px);margin-bottom:10px}
+ .caption h1{font-size:clamp(18px,1.55vw,28px);margin-bottom:10px}
  .caption .btn{min-height:44px;padding-block:8px}
  .gauge.wide{position:absolute;left:0;right:0;bottom:0;margin:0;clip-path:none}
 }
@@ -264,3 +264,4 @@ body:has(.showroom) .panel{--line:#dfe3e9}
 }
 
 .grid.centers{display:flex;flex-wrap:wrap}.centers>details{flex:1 1 220px}
+.showroom .plate{background:linear-gradient(160deg,#c8434a,#c41a22 60%,#bd141c)}
