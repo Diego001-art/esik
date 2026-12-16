@@ -234,3 +234,33 @@ body:has(.showroom) .panel{--line:#dfe3e9}
 @media(min-width:900px){.gauge.wide{display:block;margin-top:-17%}.gauge.narrow{display:none}
  .caption{position:relative;z-index:2}
  .dots.right{display:flex;left:auto;right:28px}.dots.right i:nth-child(3){background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}}
+
+/* блоки на всю ширину */
+.container,.order .container{width:calc(100% - 32px);max-width:none}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.grid.compact{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.order .panel,.section .panel{max-width:none}
+@media(min-width:900px){.container,.order .container{width:calc(100% - 64px)}}
+
+/* первый экран на компьютере целиком помещается по высоте */
+@media(min-width:900px){
+ .showroom{--band:12.2vw;--cap:104px;--top:clamp(40px,7vh,96px);--w:clamp(420px,calc((100svh - 64px - 12px - var(--band) - var(--cap) - var(--top))*2.086),1040px);
+  display:flex;flex-direction:column;height:calc(100svh - 64px);min-height:calc(var(--top) + var(--w)/2.086 + var(--band) + var(--cap) + 12px);padding-top:12px}
+ .stage{z-index:1;width:calc(100% - 144px);padding-top:var(--top);flex:none}
+ .plate{height:64%}
+ .word{font-size:clamp(48px,calc(var(--w)*.135),132px);line-height:1.2}
+ .car-view{width:var(--w)}
+ .caption{margin:4px auto 0;max-width:none;flex:none}
+ .caption h1{font-size:clamp(20px,2.1vw,30px);margin-bottom:10px}
+ .caption .btn{min-height:44px;padding-block:8px}
+ .gauge.wide{position:absolute;left:0;right:0;bottom:0;margin:0;clip-path:none}
+}
+@media(min-width:900px) and (max-height:820px){.caption p{display:none}}
+@media(min-width:900px) and (min-height:821px){.showroom{--cap:136px}}
+@media(min-width:1024px){
+ .lead-form{grid-template-columns:2fr 1fr 1fr}
+ .lead-form label.wide{grid-column:auto}
+}
+
+.grid.centers{display:flex;flex-wrap:wrap}.centers>details{flex:1 1 220px}
