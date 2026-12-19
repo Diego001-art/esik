@@ -76,6 +76,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None):
     page = f'''<!doctype html>
 <html lang="ru">
 <head>
+<script>(function(){{try{{var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)}</title>
