@@ -27,6 +27,16 @@
       .forEach(el => { el.hidden = !el.dataset.name.toLowerCase().includes(q); });
   }));
 
+  // Просмотр цветовых схем: ?theme=... показывает переключатель
+  if (document.documentElement.dataset.theme && document.querySelector('.showroom')) {
+    const bar = document.createElement('nav');
+    bar.className = 'theme-bar';
+    bar.setAttribute('aria-label', 'Цветовая схема');
+    bar.innerHTML = [['graphite', 'Графит'], ['light', 'Светлая'], ['steel', 'Сталь'], ['mono', 'Чёрно-белая']]
+      .map(([k, n]) => `<a href="?theme=${k}"${document.documentElement.dataset.theme === k ? ' aria-current="true"' : ''}>${n}</a>`).join('');
+    document.body.append(bar);
+  }
+
   // Первый экран: пункты дуги меняют слово, текст и подсветку стекла
   const room = document.querySelector('.showroom');
   if (room) {
