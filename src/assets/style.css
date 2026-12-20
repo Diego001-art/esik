@@ -360,3 +360,28 @@ body :is(.btn-primary,.lead-form .btn-primary,.showroom .caption .btn-primary){b
 body .btn-primary:hover{background:#178a4b}
 
 .page-hero h1{font-family:Unbounded,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+
+/* ===== посадочная для рекламы ===== */
+.header-cta{display:none;min-height:40px;padding:8px 18px;font-size:15px}
+@media(min-width:900px){.header-cta{display:inline-flex}}
+.bottombar{grid-template-columns:1fr 52px 52px}
+.bottombar .btn-icon{padding:0;min-width:0;color:#fff;background:#1e9e57}
+.bottombar .btn-icon.btn-wa{background:#1fa855}
+.bottombar .btn-icon:not(.btn-wa){background:#15191f}
+.trust{background:#fff;border-block:1px solid var(--cardline,#e3e6eb)}
+.trust ul{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;margin:0;padding:20px 0;list-style:none}
+.trust li{display:flex;flex-direction:column;font-size:14px;color:var(--muted2,#66707d);line-height:1.35}
+.trust b{font:700 22px/1.2 Unbounded,system-ui,sans-serif;color:#1e9e57;margin-bottom:2px}
+@media(min-width:900px){.trust ul{grid-template-columns:repeat(4,1fr);padding:26px 0}}
+.quick{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:26px 22px 20px;box-shadow:0 30px 80px rgba(0,0,0,.35);color:#2a313b}
+.quick::backdrop{background:rgba(15,18,24,.55);backdrop-filter:blur(3px)}
+.quick h2{font:700 22px/1.2 Unbounded,system-ui,sans-serif;margin:0 32px 8px 0;color:#15191f}
+.quick-lead{margin:0 0 16px;color:#66707d;font-size:15px}
+.quick .lead-form{grid-template-columns:repeat(6,minmax(0,1fr))}
+.quick .lead-form>*{grid-column:1/-1}
+@media(min-width:480px){.quick .lead-form>.car-pick{grid-column:span 2}.quick .lead-form>label.wide:not(.car-text){grid-column:span 3}}
+.quick-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:#f1f3f6;font-size:24px;line-height:1;cursor:pointer;color:#15191f}
+.quick-or{margin:10px 0 0;text-align:center;font-size:15px}.quick-or a{font-weight:700;color:#15191f}
+.quick-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:#66707d}
+.quick-trust li::before{content:"✓ ";color:#1e9e57;font-weight:700}
+.form-status a{font-weight:700;color:inherit}

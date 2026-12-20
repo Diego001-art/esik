@@ -60,11 +60,13 @@ def _ver(name):
 _CSS, _JS = _ver("style.css"), _ver("main.js")
 
 
-def render(title, description, body, root, noindex=False, breadcrumbs=None):
+def render(title, description, body, root, noindex=False, breadcrumbs=None, landing=False):
     home = root + "index.html"
-    nav = ''.join(f'<a href="{href}">{name}</a>' for name, href in (
-        ("Цены", home + "#prices"), ("Каталог авто", root + "auto/index.html"),
-        ("Адреса", home + "#centers"), ("Выезд", home + "#visit"), ("Заявка", home + "#order")))
+    links = [("Цены", home + "#prices"), ("Каталог авто", root + "auto/index.html"),
+             ("Адреса", home + "#centers"), ("Выезд", home + "#visit")]
+    foot_nav = ''.join(f'<a href="{href}">{name}</a>' for name, href in links)
+    # на посадочной для рекламы в шапке нет ссылок, уводящих со страницы
+    nav = ''.join(f'<a href="{href}">{name}</a>' for name, href in links if not (landing and "auto/" in href))
     crumbs = ''
     if breadcrumbs:
         items = ''.join(
@@ -73,6 +75,17 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None):
         crumbs = f'<nav class="breadcrumbs container" aria-label="Хлебные крошки"><ol>{items}</ol></nav>'
     robots = '<meta name="robots" content="noindex">\n' if noindex else ''
     call = f'href="tel:{PHONE}"'
+    order = "#order" if 'id="order"' in body else home + "#order"
+    quick = ''
+    if landing:
+        quick = f'''<dialog class="quick" id="quick" aria-labelledby="quick-title">
+<button class="quick-close" type="button" aria-label="Закрыть">×</button>
+<h2 id="quick-title">Узнайте цену для вашей машины</h2>
+<p class="quick-lead">Выберите машину и оставьте телефон: назовём точную стоимость стекла с установкой.</p>
+{lead_form().replace("__ROOT__", root)}
+<p class="quick-or">Или позвоните: <a {call}>{PHONE_TEXT}</a></p>
+<ul class="quick-trust"><li>Гарантия 5 лет</li><li>17 центров по Москве</li><li>Выезд мастера</li></ul>
+</dialog>'''
     page = f'''<!doctype html>
 <html lang="ru" data-theme="light">
 <head>
@@ -90,6 +103,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None):
 {_logo(root)}
 <nav id="nav" class="nav" aria-label="Основное меню">{nav}</nav>
 <a class="header-phone" {call}>{icon("phone")}<span>{PHONE_TEXT}</span></a>
+<a class="btn btn-primary header-cta" href="{order}" data-quick>Узнать цену</a>
 <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Меню"><i></i></button>
 </div></header>
 <main id="main">
@@ -98,7 +112,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None):
 </main>
 <footer class="footer"><div class="container">
 <div>{_logo(root)}<p>Замена и продажа автостёкол в Москве.</p></div>
-<nav aria-label="Меню в подвале">{nav}</nav>
+<nav aria-label="Меню в подвале">{foot_nav}</nav>
 <div><a class="footer-phone" {call}>{PHONE_TEXT}</a><a href="{WA}">WhatsApp</a><a href="{TG}">Telegram</a>
 <a href="{PARTNER}">Партнёр: lobovoe.su</a><a href="{root}privacy/index.html">Политика обработки персональных данных</a></div>
 </div></footer>
@@ -107,7 +121,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None):
 <a class="fab-wa" href="{WA}" aria-label="WhatsApp">{icon("wa")}</a>
 <a class="fab-tg" href="{TG}" aria-label="Telegram">{icon("tg")}</a>
 </div>
-<div class="bottombar"><a class="btn btn-primary" {call}>{icon("phone")}Позвонить</a><a class="btn btn-wa" href="{WA}">{icon("wa")}WhatsApp</a></div>
+<div class="bottombar"><a class="btn btn-primary" href="{order}" data-quick>Узнать цену</a><a class="btn btn-icon" {call} aria-label="Позвонить">{icon("phone")}</a><a class="btn btn-icon btn-wa" href="{WA}" aria-label="WhatsApp">{icon("wa")}</a></div>{quick}
 <script src="{root}assets/{_JS}"></script>
 {_METRIKA}
 </body>

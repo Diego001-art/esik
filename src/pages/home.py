@@ -184,6 +184,10 @@ def _home():
 
     return "".join([
         hero,
+        '<section class="trust" aria-label="Почему мы"><div class="container"><ul>'
+        '<li><b>5 лет</b>гарантия на работу</li><li><b>17</b>установочных центров по Москве</li>'
+        '<li><b>от 700 ₽</b>выезд мастера к вам</li><li><b>Под ключ</b>стекло, установка и материалы в цене</li>'
+        '</ul></div></section>',
         _section("order", "Получите цену и скидку 10%", "Менеджер свяжется с вами в ближайшее время.", order, "alt order"),
         _section("prices", "Цены под ключ", "Стекло, установка и материалы включены.", offers + tiers, "alt"),
         _section("how", "Как заменить стекло", "", steps),
@@ -198,7 +202,7 @@ def pages():
                '<p class="note">Текст политики нужно добавить.</p>'
                '<p class="actions"><a class="btn btn-ghost" href="../index.html">На главную</a></p></div></section>')
     return [
-        ("index.html", render(TITLE, DESCRIPTION, _home(), "")),
+        ("index.html", render(TITLE, DESCRIPTION, _home(), "", landing=True)),
         ("privacy/index.html", render("Политика обработки персональных данных | Новое Автостекло",
                                       "Политика обработки персональных данных сервиса «Новое Автостекло».",
                                       privacy, "../", noindex=True)),

@@ -224,6 +224,33 @@
     return api;
   }
 
+  // Цели Метрики: lead, call, whatsapp, telegram, open_form
+  const goal = name => { try { window.ym && ym(90028859, 'reachGoal', name); } catch (e) {} };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    if (a.href.startsWith('tel:')) goal('call');
+    else if (a.href.includes('wa.me')) goal('whatsapp');
+    else if (a.href.includes('t.me')) goal('telegram');
+  });
+
+  // Быстрая заявка во всплывающем окне на посадочной
+  const quick = document.getElementById('quick');
+  if (quick && quick.showModal) {
+    const glassSel = quick.querySelector('select[name=glass]');
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href$="#order"], [data-quick]');
+      if (!a || a.closest('#quick')) return;
+      e.preventDefault();
+      const g = a.dataset.glass || document.querySelector('.dseg.on')?.getAttribute('aria-label')?.split(' ')[0];
+      if (g && [...glassSel.options].some(o => o.text === g)) glassSel.value = g;
+      quick.showModal();
+      goal('open_form');
+    });
+    quick.querySelector('.quick-close').addEventListener('click', () => quick.close());
+    quick.addEventListener('click', e => { if (e.target === quick) quick.close(); });
+  }
+
   $$('.lead-form').forEach(form => {
     const status = form.querySelector('.form-status');
     if (FORM_ENDPOINT) status.textContent = '';
@@ -233,8 +260,10 @@
       if (!FORM_ENDPOINT) {
         const text = [promoActive() ? 'Заявка с сайта (скидка 10%)' : 'Заявка с сайта', `Автомобиль: ${data.car}`, `Стекло: ${data.glass}`, `Телефон: ${data.phone}`].join('\n');
         const url = `${WA}?text=${encodeURIComponent(text)}`;
+        goal('lead');
         const win = open(url, '_blank');
         if (win) win.opener = null; else location.href = url;
+        status.innerHTML = 'Открываем WhatsApp. Если он не открылся, позвоните: <a href="tel:+79685818141">8 (968) 581-81-41</a>';
         return;
       }
       const button = form.querySelector('button');
@@ -242,6 +271,7 @@
       try {
         const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         if (!res.ok) throw new Error(res.status);
+        goal('lead');
         form.reset();
         status.textContent = 'Заявка отправлена. Менеджер свяжется с вами в ближайшее время.';
       } catch {
