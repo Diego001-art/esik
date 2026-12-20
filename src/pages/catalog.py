@@ -16,10 +16,10 @@ NOW = 2026
 
 # slug, название, род. формулировка для заголовка, ключ текста, значение в форме, цена стекла
 SERVICES = [
-    ("zamena-lobovogo", "Замена лобового стекла", "lob", "Лобовое", 3900),
-    ("zamena-zadnego", "Замена заднего стекла", "zad", "Заднее", 2900),
-    ("zamena-bokovogo", "Замена бокового стекла", "bok", "Боковое", 1500),
-    ("zamena-kuzovnogo", "Замена кузовного стекла", "kuz", "Боковое", 1500),
+    ("zamena-lobovogo", "Замена лобового стекла", "lob", "Лобовое", 2730),
+    ("zamena-zadnego", "Замена заднего стекла", "zad", "Заднее", 2030),
+    ("zamena-bokovogo", "Замена бокового стекла", "bok", "Боковое", 1050),
+    ("zamena-kuzovnogo", "Замена кузовного стекла", "kuz", "Боковое", 1050),
 ]
 SECTIONS = {"car": ("auto", "Легковые"), "truck": ("gruzovye", "Грузовые"), "bus": ("avtobusy", "Автобусы")}
 
@@ -113,7 +113,7 @@ def page(path, h1, description, lead, content, crumbs, car="", glass=""):
 
 def price(kind, value):
     # для грузовиков и автобусов цен на сайте нет
-    return f"Стекло от {value} ₽, установка от 2000 ₽" if kind == "car" else ""
+    return f"Стекло от {value} ₽, установка от 1400 ₽" if kind == "car" else ""
 
 
 def pages():
