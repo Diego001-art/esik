@@ -27,15 +27,48 @@
       .forEach(el => { el.hidden = !el.dataset.name.toLowerCase().includes(q); });
   }));
 
-  // Просмотр цветовых схем: ?theme=... показывает переключатель
-  if (document.documentElement.dataset.theme && document.querySelector('.showroom')) {
-    const bar = document.createElement('nav');
-    bar.className = 'theme-bar';
-    bar.setAttribute('aria-label', 'Цветовая схема');
-    bar.innerHTML = [['graphite', 'Графит'], ['light', 'Светлая'], ['steel', 'Сталь'], ['mono', 'Чёрно-белая']]
-      .map(([k, n]) => `<a href="?theme=${k}"${document.documentElement.dataset.theme === k ? ' aria-current="true"' : ''}>${n}</a>`).join('');
-    document.body.append(bar);
-  }
+  // Скидка 10% действует 1 час с первого визита (запоминается в этом браузере)
+  const PROMO_MS = 60 * 60 * 1000;
+  const promoEnd = (() => {
+    let end = 0;
+    try { end = +localStorage.getItem('promoEnd'); } catch (e) {}
+    if (!end) { const m = document.cookie.match(/(?:^|; )promoEnd=(\d+)/); if (m) end = +m[1]; }
+    if (!end) {
+      end = Date.now() + PROMO_MS;
+      try { localStorage.setItem('promoEnd', end); } catch (e) {}
+      document.cookie = `promoEnd=${end}; max-age=31536000; path=/; SameSite=Lax`;
+    }
+    return end;
+  })();
+  const promoActive = () => Date.now() < promoEnd;
+  const promoTexts = [
+    ['Узнать цену со скидкой 10%', 'Узнать цену'],
+    ['Узнайте цену со скидкой 10%', 'Узнайте цену'],
+    ['Получите цену и скидку 10%', 'Узнайте цену'],
+  ];
+  const promoEls = $$('.btn, .section-title').filter(el => promoTexts.some(([on]) => el.textContent.trim() === on));
+  promoEls.forEach(el => {
+    el.dataset.promo = el.textContent.trim();
+    if (el.classList.contains('btn')) {
+      el.textContent = el.dataset.promo + ' ';
+      const t = document.createElement('span');
+      t.className = 'promo-timer';
+      t.setAttribute('aria-label', 'До конца скидки');
+      el.append(t);
+    }
+  });
+  const tickPromo = () => {
+    const left = promoEnd - Date.now();
+    if (left <= 0) {
+      promoEls.forEach(el => { el.textContent = promoTexts.find(([on]) => on === el.dataset.promo)[1]; });
+      clearInterval(promoTimer);
+      return;
+    }
+    const s = Math.floor(left / 1000), mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
+    $$('.promo-timer').forEach(t => { t.textContent = `${mm}:${ss}`; });
+  };
+  const promoTimer = setInterval(tickPromo, 1000);
+  tickPromo();
 
   // Первый экран: пункты дуги меняют слово, текст и подсветку стекла
   const room = document.querySelector('.showroom');
@@ -198,7 +231,7 @@
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       if (!FORM_ENDPOINT) {
-        const text = ['Заявка с сайта (скидка 10%)', `Автомобиль: ${data.car}`, `Стекло: ${data.glass}`, `Телефон: ${data.phone}`].join('\n');
+        const text = [promoActive() ? 'Заявка с сайта (скидка 10%)' : 'Заявка с сайта', `Автомобиль: ${data.car}`, `Стекло: ${data.glass}`, `Телефон: ${data.phone}`].join('\n');
         const url = `${WA}?text=${encodeURIComponent(text)}`;
         const win = open(url, '_blank');
         if (win) win.opener = null; else location.href = url;

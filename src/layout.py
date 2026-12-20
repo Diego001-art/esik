@@ -74,9 +74,8 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None):
     robots = '<meta name="robots" content="noindex">\n' if noindex else ''
     call = f'href="tel:{PHONE}"'
     page = f'''<!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
-<script>(function(){{try{{var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)}</title>
