@@ -350,3 +350,6 @@ html[data-theme=light] body:has(.showroom){--hot1:#3a414c;--hot2:#1c2129;--rim:#
 .promo-timer:empty{display:none}
 .showroom .caption .btn{white-space:nowrap}
 @media(max-width:420px){.showroom .caption .btn{font-size:14px;padding-inline:16px}.showroom .caption .promo-timer{margin-left:4px;padding:2px 5px}}
+/* кнопки «Узнать цену» зелёные */
+:is(.lead-form,.showroom .caption,body:has(.showroom) .showroom .caption) .btn-primary,body:has(.showroom) :is(.lead-form .btn-primary,.showroom .caption .btn-primary){background:#1e9e57;color:#fff;box-shadow:0 10px 28px -12px rgba(30,158,87,.8)}
+:is(.lead-form,.showroom .caption) .btn-primary:hover{background:#178a4b}
