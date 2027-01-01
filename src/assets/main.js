@@ -123,70 +123,87 @@
 
   function carPicker(form) {
     const box = form.querySelector('.car-text'), input = box.querySelector('input');
-    const make = title => {
-      const label = document.createElement('label'), select = document.createElement('select');
-      label.className = 'car-pick';
-      label.append(title, select);
-      select.required = true;
-      box.before(label);
-      return select;
+    const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
+    const brandItems = window.CARS.map((c, i) => ({ value: String(i), name: c[1], keys: [norm(c[1]), norm(c[3] || '')].filter(Boolean), popular: c[0] }));
+    const brand = combo(box, { label: 'Бренд', placeholder: 'Начните вводить бренд', msg: 'Выберите бренд из списка', extra: { value: 'other', name: 'Другая машина' } });
+    brand.setItems([...brandItems.filter(b => b.popular), ...brandItems.filter(b => !b.popular)]);
+    const model = combo(box, { label: 'Модель', placeholder: 'Сначала выберите бренд', msg: 'Укажите модель', free: true });
+    model.setItems([]);
+    const yearLabel = document.createElement('label'), year = document.createElement('select');
+    yearLabel.className = 'car-pick';
+    yearLabel.append('Год', year);
+    year.required = true;
+    box.before(yearLabel);
+    const fillYears = (from, to) => {
+      const opts = [];
+      for (let y = to; from && y >= from; y--) opts.push(new Option(y));
+      year.replaceChildren(new Option('Год', ''), ...opts);
+      year.disabled = !opts.length;
     };
-    const brand = brandSearch(box), model = make('Модель'), year = make('Год');
-    const fill = (select, hint, items) => {
-      select.replaceChildren(new Option(hint, ''), ...items);
-      select.disabled = !items.length;
-    };
-    fill(model, 'Модель', []);
-    fill(year, 'Год', []);
+    fillYears();
     box.hidden = true;
     input.required = false;
 
     const sync = () => {
-      input.value = brand.value && model.value && year.value
-        ? `${window.CARS[brand.value][1]} ${model.selectedOptions[0].text} ${year.value}` : '';
+      input.value = brand.value && brand.value !== 'other' && model.text && year.value
+        ? `${window.CARS[brand.value][1]} ${model.text} ${year.value}` : '';
     };
     brand.addEventListener('change', () => {
       const other = brand.value === 'other';
       box.hidden = !other;
       input.required = other;
       input.value = '';
-      [model, year].forEach(s => { s.parentElement.hidden = other; s.required = !other; });
-      fill(model, 'Модель', other || !brand.value ? [] : window.CARS[brand.value][2].map((m, i) => new Option(m[0], i)));
-      fill(year, 'Год', []);
+      model.parentElement.hidden = yearLabel.hidden = other;
+      model.required = year.required = !other;
+      const list = other || !brand.value ? [] : window.CARS[brand.value][2].map((m, i) => ({ value: String(i), name: m[0], keys: [norm(m[0]), norm(m[3] || '')].filter(Boolean) }));
+      model.setItems(list, brand.value && !other ? 'Начните вводить модель' : 'Сначала выберите бренд');
+      fillYears();
     });
     model.addEventListener('change', () => {
-      const [, from, to] = model.value === '' ? [] : window.CARS[brand.value][2][model.value];
-      const years = [];
-      for (let y = to; from && y >= from; y--) years.push(new Option(y));
-      fill(year, 'Год', years);
+      if (!model.value) fillYears();
+      else if (model.value === 'free') fillYears(1980, new Date().getFullYear());
+      else { const [, from, to] = window.CARS[brand.value][2][model.value]; fillYears(from, to); }
       sync();
     });
     year.addEventListener('change', sync);
   }
 
-  // Поле бренда с поиском: по латинице и по-русски
-  function brandSearch(box) {
+  // Поле с поиском по списку (бренд, модель): по латинице и по-русски; free — можно вписать своё
+  function combo(box, opts) {
     const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
-    const all = window.CARS.map((c, i) => ({ value: String(i), name: c[1], keys: [norm(c[1]), norm(c[3] || "")].filter(Boolean), popular: c[0] }));
-    const other = { value: 'other', name: 'Другая машина' };
-    const id = 'brand-' + Math.random().toString(36).slice(2, 8);
+    const id = 'combo-' + Math.random().toString(36).slice(2, 8);
     const wrap = document.createElement('div');
     wrap.className = 'car-pick brand-pick';
-    wrap.innerHTML = `<label for="${id}">Бренд</label><input id="${id}" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-list" aria-autocomplete="list" autocomplete="off" placeholder="Начните вводить бренд" required><ul id="${id}-list" role="listbox" hidden></ul>`;
+    wrap.innerHTML = `<label for="${id}">${opts.label}</label><input id="${id}" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-list" aria-autocomplete="list" autocomplete="off" required><ul id="${id}-list" role="listbox" hidden></ul>`;
     box.before(wrap);
     const input = wrap.querySelector('input'), list = wrap.querySelector('ul');
-    const api = { value: '', parentElement: wrap, addEventListener: (type, fn) => wrap.addEventListener('brand', fn) };
-    let shown = [], active = -1;
-
-    const validate = () => input.setCustomValidity(api.value ? '' : 'Выберите бренд из списка');
-    const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
-    const set = value => {
-      if (api.value === value) return;
-      api.value = value;
-      validate();
-      wrap.dispatchEvent(new Event('brand'));
+    let all = [], shown = [], active = -1;
+    const api = {
+      value: '', text: '', parentElement: wrap,
+      addEventListener: (type, fn) => wrap.addEventListener('pick', fn),
+      set required(v) { input.required = v; validate(); },
+      setItems(items, placeholder) {
+        all = items;
+        input.value = '';
+        input.placeholder = placeholder || opts.placeholder;
+        input.disabled = !items.length && !opts.extra;
+        set('', '');
+        close();
+      },
     };
-    const pick = item => { input.value = item.name; set(item.value); close(); };
+
+    const validate = () => input.setCustomValidity(api.value || !input.required || input.disabled ? '' : opts.msg);
+    const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+    const set = (value, text) => {
+      if (api.value === value && api.text === text) return;
+      api.value = value; api.text = text;
+      validate();
+      wrap.dispatchEvent(new Event('pick'));
+    };
+    const pick = item => {
+      const text = item.value === 'free' ? item.text : item.name;
+      input.value = text; set(item.value, text); close();
+    };
     const mark = i => {
       active = i;
       [...list.querySelectorAll('[role=option]')].forEach((li, n) => {
@@ -198,8 +215,10 @@
       const q = norm(query);
       const found = q
         ? all.filter(b => b.keys.some(k => k.includes(q))).sort((a, b) => b.keys.some(k => k.startsWith(q)) - a.keys.some(k => k.startsWith(q)))
-        : [...all.filter(b => b.popular), ...all.filter(b => !b.popular)];
-      shown = [...found, other];
+        : all;
+      shown = [...found];
+      if (opts.free && q && !found.some(b => b.keys.includes(q))) shown.push({ value: 'free', name: `«${query.trim()}» — оставить как написано`, text: query.trim() });
+      if (opts.extra) shown.push(opts.extra);
       list.replaceChildren(...shown.map((item, n) => {
         const li = document.createElement('li');
         li.id = `${id}-${n}`;
@@ -208,19 +227,22 @@
         li.addEventListener('click', () => pick(item));
         return li;
       }));
-      list.hidden = false;
+      list.hidden = !shown.length;
       list.scrollTop = 0;
-      input.setAttribute('aria-expanded', 'true');
-      mark(q && found.length ? 0 : -1);
+      input.setAttribute('aria-expanded', String(!!shown.length));
+      mark(q && shown.length ? 0 : -1);
     };
 
     list.addEventListener('mousedown', e => e.preventDefault());
     input.addEventListener('focus', () => { input.select(); render(''); });
     input.addEventListener('click', () => list.hidden && render(''));
-    input.addEventListener('input', () => { set(''); render(input.value); });
+    input.addEventListener('input', () => { set('', ''); render(input.value); });
     input.addEventListener('blur', () => {
-      const exact = all.find(b => b.keys.includes(norm(input.value)));
-      if (!api.value && exact) pick(exact);
+      if (!api.value) {
+        const exact = all.find(b => b.keys.includes(norm(input.value)));
+        if (exact) pick(exact);
+        else if (opts.free && input.value.trim()) pick({ value: 'free', text: input.value.trim() });
+      }
       close();
     });
     input.addEventListener('keydown', e => {
