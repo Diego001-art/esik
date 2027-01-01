@@ -16,7 +16,7 @@ document.getElementById('f').addEventListener('submit', async function (ev) {
   ev.preventDefault();
   var e = document.getElementById('e'); e.textContent = '';
   try {
-    var r = await fetch('cms.php?a=login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: this.password.value }) });
+    var r = await fetch('cms?a=login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: this.password.value }) });
     var d = await r.json();
     if (d.ok) location.href = './?edit=1'; else e.textContent = d.error || 'Ошибка входа';
   } catch (x) { e.textContent = 'Нет связи с сервером'; }

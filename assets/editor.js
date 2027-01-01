@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const ROOT = new URL('..', document.currentScript.src);
-  const api = (a, body) => fetch(new URL('cms.php?a=' + a, ROOT), body ? {
+  const api = (a, body) => fetch(new URL('cms?a=' + a, ROOT), body ? {
     method: 'POST', credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', 'X-CSRF': state.csrf }, body: JSON.stringify(body),
   } : { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json());
@@ -157,7 +157,7 @@
   window.addEventListener('beforeunload', e => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
   api('me').then(r => {
-    if (!r.ok) { location.href = new URL('admin.php', ROOT).href; return; }
+    if (!r.ok) { location.href = new URL('admin', ROOT).href; return; }
     state.csrf = r.csrf;
     state.edits = { texts: r.edits.texts || {}, styles: r.edits.styles || {}, global: r.edits.global || {} };
     if (Array.isArray(state.edits.styles)) state.edits.styles = {};

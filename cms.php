@@ -1,5 +1,5 @@
 <?php
-// API редактора сайта. Пароль задаётся секретом CMS_PASSWORD в GitHub (хранится только хеш в ../cms-config.json).
+// API редактора сайта (адрес /cms). Пароль задаётся секретом CMS_PASSWORD в GitHub (хранится только хеш в ../cms-config.json).
 require __DIR__ . '/cms-lib.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
