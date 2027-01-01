@@ -1,4 +1,4 @@
-# lobash.ru — Новое Автостекло
+# glashub.ru — Новое Автостекло (раньше lobash.ru)
 Статический сайт без зависимостей (Python 3).
 
     python3 build.py     # сборка в docs/ (в git не хранится)

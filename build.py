@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "docs"
-DOMAIN = "https://www.lobash.ru"
+DOMAIN = "https://glashub.ru"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "src"))
 

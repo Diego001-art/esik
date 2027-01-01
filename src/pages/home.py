@@ -178,7 +178,7 @@ def _home():
 
     ld = json.dumps({
         "@context": "https://schema.org", "@type": "AutoGlass", "name": "Новое Автостекло",
-        "url": "https://www.lobash.ru/", "telephone": PHONE, "description": DESCRIPTION,
+        "url": "https://glashub.ru/", "telephone": PHONE, "description": DESCRIPTION,
         "address": {"@type": "PostalAddress", "addressLocality": "Москва", "addressCountry": "RU"},
     }, ensure_ascii=False)
 

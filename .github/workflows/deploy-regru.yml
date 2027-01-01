@@ -2,7 +2,7 @@
 # Нужные секреты (Settings → Secrets and variables → Actions):
 #   REG_HOST      IP-адрес или имя сервера хостинга
 #   REG_USER      логин хостинга (u1234567)
-#   REG_PATH      папка сайта от домашней папки, например www/lobash.ru
+#   REG_PATH      папка сайта от домашней папки, например www/glashub.ru
 #   REG_PASSWORD  пароль SSH (или вместо него REG_SSH_KEY — закрытый ключ)
 # Для заявок (хотя бы одно):
 #   TG_BOT_TOKEN + TG_CHAT_ID  — заявки в Telegram
