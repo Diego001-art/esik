@@ -66,7 +66,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None, land
              ("Адреса", home + "#centers"), ("Выезд", home + "#visit")]
     foot_nav = ''.join(f'<a href="{href}">{name}</a>' for name, href in links)
     # на посадочной для рекламы в шапке нет ссылок, уводящих со страницы
-    nav = ''.join(f'<a href="{href}">{name}</a>' for name, href in links if not (landing and "auto/" in href))
+    nav = ''.join(f'<a href="{href}"{' class="menu-only"' if landing and "auto/" in href else ''}>{name}</a>' for name, href in links)
     crumbs = ''
     if breadcrumbs:
         items = ''.join(
