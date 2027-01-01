@@ -87,7 +87,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None, land
 <ul class="quick-trust"><li>Гарантия 5 лет</li><li>17 центров по Москве</li><li>Выезд мастера</li></ul>
 </dialog>'''
     page = f'''<!doctype html>
-<html lang="ru" data-theme="light">
+<html lang="ru" data-theme="orange">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
