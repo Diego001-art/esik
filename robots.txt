@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin.php
+Disallow: /cms.php
+Disallow: /send.php
+Disallow: /promo.php
 
 Sitemap: https://glashub.ru/sitemap.xml

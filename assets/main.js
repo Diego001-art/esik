@@ -237,6 +237,16 @@
     return api;
   }
 
+  // Редактор сайта: /?edit после входа на /admin.php
+  if (SERVER && new URLSearchParams(location.search).has('edit')) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = new URL('assets/editor.css', ROOT_URL).href + '?' + Date.now();
+    const js = document.createElement('script');
+    js.src = new URL('assets/editor.js', ROOT_URL).href + '?' + Date.now();
+    document.head.append(css, js);
+  }
+
   // Согласие на cookie: Метрика загружается только после «Принять»
   const banner = document.querySelector('.cookie');
   const consent = () => { try { return localStorage.getItem('cookieConsent'); } catch (e) { return null; } };
