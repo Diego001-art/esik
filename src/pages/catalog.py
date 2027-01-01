@@ -1,6 +1,6 @@
 """Каталог: раздел -> марка -> модель -> поколение -> стекло.
 data/db.json — легковые (импорт), data/gen/*.json — поколения, data/commercial/*.json — грузовые и автобусы.
-Все страницы каталога закрыты от поиска (INDEX=False), пока данные не проверены."""
+Каталог открыт для поиска (INDEX=True) решением владельца 01.01.2027."""
 import json
 import re
 from html import escape as e
@@ -11,7 +11,7 @@ from pages import seo
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 SITE = "Новое Автостекло"
-INDEX = False
+INDEX = True
 NOW = 2026
 
 # slug, название, род. формулировка для заголовка, ключ текста, значение в форме, цена стекла
