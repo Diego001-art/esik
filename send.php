@@ -64,7 +64,7 @@ if (!empty($cfg['tg_token']) && !empty($cfg['tg_chat']) && function_exists('curl
     curl_close($ch);
 }
 if (!empty($cfg['mail_to'])) {
-    $host = preg_replace(['/^www\./', '/:\d+$/'], '', $_SERVER['HTTP_HOST'] ?? 'lobash.ru');
+    $host = preg_replace(['/^www\./', '/:\d+$/'], '', $_SERVER['HTTP_HOST'] ?? 'glashub.ru');
     $subject = '=?UTF-8?B?' . base64_encode('Заявка с сайта: ' . $car) . '?=';
     $headers = "From: site@$host\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
     $delivered = @mail((string)$cfg['mail_to'], $subject, $text, $headers) || $delivered;

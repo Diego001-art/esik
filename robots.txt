@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.lobash.ru/sitemap.xml
+Sitemap: https://glashub.ru/sitemap.xml
