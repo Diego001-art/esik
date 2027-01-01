@@ -259,6 +259,23 @@
     return api;
   }
 
+  // Карта центров (Конструктор Яндекс Карт): загружаем, когда до неё долистали
+  const map = document.getElementById('centers-map');
+  if (map) {
+    const load = () => {
+      const s = document.createElement('script');
+      s.async = true;
+      s.charset = 'utf-8';
+      s.src = 'https://api-maps.yandex.ru/services/constructor/1.0/js/?um=' + encodeURIComponent(map.dataset.um) + '&height=100%25&lang=ru_RU&id=centers-map';
+      map.replaceChildren();
+      document.body.append(s);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '400px' });
+      io.observe(map);
+    } else load();
+  }
+
   // Редактор сайта: /?edit после входа на /admin
   if (SERVER && new URLSearchParams(location.search).has('edit')) {
     const css = document.createElement('link');
