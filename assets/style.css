@@ -426,3 +426,14 @@ html[data-theme=orange] body .page-hero .lead{color:#9d9d9d}
 html[data-theme=orange] body .logo b{color:#fff}
 html[data-theme=orange] body .note{background:#161616;color:#bdbdbd;border-color:#ff9000}
 @media(min-width:900px){.nav .menu-only{display:none}}
+
+/* окно согласия на cookie */
+.cookie{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;display:grid;gap:12px;max-width:560px;padding:16px 18px;border-radius:16px;background:#141414;color:#e4e4e4;border:1px solid #2e2e2e;box-shadow:0 20px 50px rgba(0,0,0,.5);font-size:14px;line-height:1.45}
+.cookie[hidden]{display:none}
+.cookie p{margin:0}.cookie a{color:#ff9000}
+.cookie-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cookie .btn{min-height:42px;padding:8px 18px;font-size:15px}
+.cookie .btn-ghost{background:transparent;color:#fff;border-color:#444}
+@media(min-width:900px){.cookie{left:20px;right:auto;bottom:20px}}
+.linklike{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;opacity:.85}
+.prose h2{font-size:20px;margin:28px 0 8px;color:var(--title,#fff)}.prose p,.prose li{max-width:760px;line-height:1.6}.prose ul{padding-left:20px}

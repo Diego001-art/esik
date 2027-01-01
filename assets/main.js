@@ -224,6 +224,23 @@
     return api;
   }
 
+  // Согласие на cookie: Метрика загружается только после «Принять»
+  const banner = document.querySelector('.cookie');
+  const consent = () => { try { return localStorage.getItem('cookieConsent'); } catch (e) { return null; } };
+  if (banner) {
+    if (!consent()) banner.hidden = false;
+    banner.addEventListener('click', e => {
+      const b = e.target.closest('[data-cookie]');
+      if (!b) return;
+      const had = consent();
+      try { localStorage.setItem('cookieConsent', b.dataset.cookie); } catch (err) {}
+      banner.hidden = true;
+      if (b.dataset.cookie === 'all') window.loadMetrika && loadMetrika();
+      else if (had === 'all') location.reload(); // отключить уже запущенную Метрику
+    });
+    document.addEventListener('click', e => { if (e.target.closest('[data-cookie-settings]')) banner.hidden = false; });
+  }
+
   // Цели Метрики: lead, call, whatsapp, telegram, open_form
   const goal = name => { try { window.ym && ym(90028859, 'reachGoal', name); } catch (e) {} };
   document.addEventListener('click', e => {
