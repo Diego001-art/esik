@@ -437,3 +437,5 @@ html[data-theme=orange] body .note{background:#161616;color:#bdbdbd;border-color
 @media(min-width:900px){.cookie{left:20px;right:auto;bottom:20px}}
 .linklike{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;opacity:.85}
 .prose h2{font-size:20px;margin:28px 0 8px;color:var(--title,#fff)}.prose p,.prose li{max-width:760px;line-height:1.6}.prose ul{padding-left:20px}
+.lead-form .hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lead-form{position:relative}

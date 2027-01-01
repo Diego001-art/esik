@@ -1,6 +1,9 @@
 (() => {
   'use strict';
-  const FORM_ENDPOINT = '';
+  // На своём хостинге заявки и таймер скидки идут через сервер; на GitHub Pages и локально — без него
+  const SERVER = /^https?:$/.test(location.protocol) && !location.hostname.endsWith('github.io');
+  const ROOT_URL = new URL('..', (document.querySelector('script[src*="main.js"]') || {}).src || location.href);
+  const FORM_ENDPOINT = SERVER ? new URL('send.php', ROOT_URL).href : '';
   const WA = 'https://wa.me/79685818141';
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   document.documentElement.classList.add('js');
@@ -29,7 +32,7 @@
 
   // Скидка 10% действует 1 час с первого визита (запоминается в этом браузере)
   const PROMO_MS = 60 * 60 * 1000;
-  const promoEnd = (() => {
+  let promoEnd = (() => {
     let end = 0;
     try { end = +localStorage.getItem('promoEnd'); } catch (e) {}
     if (!end) { const m = document.cookie.match(/(?:^|; )promoEnd=(\d+)/); if (m) end = +m[1]; }
@@ -69,6 +72,16 @@
   };
   const promoTimer = setInterval(tickPromo, 1000);
   tickPromo();
+  // С сервером таймер привязан к IP: берём более раннее окончание
+  if (SERVER) {
+    fetch(new URL('promo.php', ROOT_URL), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+      if (d && d.end && d.end < promoEnd) {
+        promoEnd = d.end;
+        try { localStorage.setItem('promoEnd', promoEnd); } catch (e) {}
+        tickPromo();
+      }
+    }).catch(() => {});
+  }
 
   // Первый экран: пункты дуги меняют слово, текст и подсветку стекла
   const room = document.querySelector('.showroom');
@@ -270,29 +283,32 @@
 
   $$('.lead-form').forEach(form => {
     const status = form.querySelector('.form-status');
-    if (FORM_ENDPOINT) status.textContent = '';
+    if (FORM_ENDPOINT) status.textContent = 'Перезвоним и назовём цену';
+    const whatsapp = (data, fromServer) => {
+      const text = [promoActive() ? 'Заявка с сайта (скидка 10%)' : 'Заявка с сайта', `Автомобиль: ${data.car}`, `Стекло: ${data.glass}`, `Телефон: ${data.phone}`].join('\n');
+      const url = `${WA}?text=${encodeURIComponent(text)}`;
+      const win = fromServer ? null : open(url, '_blank');
+      if (win) win.opener = null; else location.href = url;
+      status.innerHTML = 'Открываем WhatsApp. Если он не открылся, позвоните: <a href="tel:+79685818141">8 (968) 581-81-41</a>';
+    };
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form));
-      if (!FORM_ENDPOINT) {
-        const text = [promoActive() ? 'Заявка с сайта (скидка 10%)' : 'Заявка с сайта', `Автомобиль: ${data.car}`, `Стекло: ${data.glass}`, `Телефон: ${data.phone}`].join('\n');
-        const url = `${WA}?text=${encodeURIComponent(text)}`;
-        goal('lead');
-        const win = open(url, '_blank');
-        if (win) win.opener = null; else location.href = url;
-        status.innerHTML = 'Открываем WhatsApp. Если он не открылся, позвоните: <a href="tel:+79685818141">8 (968) 581-81-41</a>';
-        return;
-      }
-      const button = form.querySelector('button');
+      if (!FORM_ENDPOINT) { goal('lead'); whatsapp(data); return; }
+      const button = form.querySelector('button[type=submit]');
       button.disabled = true;
+      status.textContent = 'Отправляем…';
       try {
-        const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...data, promo: promoActive(), page: location.pathname }) });
+        if (res.status === 422) { status.textContent = 'Проверьте машину и номер телефона.'; return; }
         if (!res.ok) throw new Error(res.status);
         goal('lead');
         form.reset();
-        status.textContent = 'Заявка отправлена. Менеджер свяжется с вами в ближайшее время.';
-      } catch {
-        status.textContent = 'Не удалось отправить. Позвоните нам: 8 (968) 581-81-41';
+        status.textContent = 'Заявка отправлена! Перезвоним и назовём цену.';
+      } catch (err) {
+        goal('lead');
+        whatsapp(data, true);
       } finally { button.disabled = false; }
     });
   });
