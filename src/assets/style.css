@@ -440,3 +440,7 @@ html[data-theme=orange] body .note{background:#161616;color:#bdbdbd;border-color
 .lead-form .hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 .lead-form{position:relative}
 .brand-pick input:disabled{opacity:.55;cursor:not-allowed}
+/* карта центров во всю ширину */
+.centers-map{position:relative;height:500px;margin-top:20px;border-radius:18px;overflow:hidden;background:#141414;border:1px solid #262626}
+.centers-map-note{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#777}
+@media(max-width:700px){.centers-map{height:380px;margin-inline:-4px;border-radius:14px}}

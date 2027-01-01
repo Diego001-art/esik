@@ -21,6 +21,9 @@ CENTERS = {
     "Северо-Запад": ["2-й Митинский переулок 2", "Зелёная 70а", "Василия Петушкова 3к3с1"],
 }
 
+# Карта центров из Конструктора Яндекс Карт (точки правятся там же, код менять не нужно)
+MAP_UM = "constructor:684a618a285aee57648debc391084636d8ef92953f82b9cf5b93279de29554c1"
+
 OFFERS = [
     ("Лобовое", "Лобовое под ключ", "от 6230 ₽"),
     ("Боковое", "Боковое под ключ", "от 4130 ₽"),
@@ -174,7 +177,9 @@ def _home():
     centers = '<div class="grid centers">' + "".join(
         f'<details class="card"><summary>{area}<small>адресов: {len(addresses)}</small></summary><ul>' + "".join(
             f'<li><a href="https://yandex.ru/maps/?text={quote("Москва, " + a)}" target="_blank" rel="noopener">{a}</a></li>'
-            for a in addresses) + "</ul></details>" for area, addresses in CENTERS.items()) + "</div>"
+            for a in addresses) + "</ul></details>" for area, addresses in CENTERS.items()) + "</div>" + \
+        f'<div class="centers-map" id="centers-map" data-um="{MAP_UM}" role="region" aria-label="Карта установочных центров">' \
+        '<p class="centers-map-note">Карта загрузится при прокрутке</p></div>'
 
     order = f'<div class="panel" data-reveal>{lead_form()}</div>'
 
@@ -235,6 +240,7 @@ def pages():
                '<h2>Аналитика</h2><p>Яндекс Метрика (ООО «Яндекс») включается только если вы нажали «Принять». Она собирает сведения о посещении: '
                'какие страницы открыты, клики и действия на странице (включая запись сеанса — Вебвизор), тип устройства и браузера, '
                'примерное местоположение по IP-адресу. Мы используем эти данные, чтобы понимать, что на сайте удобно, а что нет.</p>'
+               '<h2>Карта</h2><p>Карта установочных центров — сервис Яндекс Карт. Она загружается, только когда вы прокручиваете страницу до адресов, и Яндекс может при этом использовать свои cookie.</p>'
                '<h2>Как изменить выбор</h2><p>Нажмите «Настройки cookie» внизу любой страницы или очистите данные сайта в настройках браузера.</p>'
                '<p class="actions"><button class="btn btn-primary" type="button" data-cookie-settings>Настройки cookie</button> '
                '<a class="btn btn-ghost" href="../index.html">На главную</a></p></div></section>')
