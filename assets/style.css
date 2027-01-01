@@ -425,3 +425,4 @@ html[data-theme=orange] body :is(.page-hero h1,h1,h2,h3){color:#fff}
 html[data-theme=orange] body .page-hero .lead{color:#9d9d9d}
 html[data-theme=orange] body .logo b{color:#fff}
 html[data-theme=orange] body .note{background:#161616;color:#bdbdbd;border-color:#ff9000}
+@media(min-width:900px){.nav .menu-only{display:none}}
