@@ -44,12 +44,13 @@ def lead_form(car_prefill='', glass_prefill=''):
 </form>'''
 
 
-_METRIKA = '''<script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+# Метрика загружается только после согласия на cookie (см. cookieConsent в main.js)
+_METRIKA = '''<script>window.loadMetrika=function(){if(window.ym)return;(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
 for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
 k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
 (window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");
-ym(90028859,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/90028859" style="position:absolute;left:-9999px" alt=""></div></noscript>'''
+ym(90028859,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});};
+try{if(localStorage.getItem("cookieConsent")==="all")loadMetrika()}catch(e){}</script>'''
 
 
 def _ver(name):
@@ -66,7 +67,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None, land
              ("Адреса", home + "#centers"), ("Выезд", home + "#visit")]
     foot_nav = ''.join(f'<a href="{href}">{name}</a>' for name, href in links)
     # на посадочной для рекламы в шапке нет ссылок, уводящих со страницы
-    nav = ''.join(f'<a href="{href}"{' class="menu-only"' if landing and "auto/" in href else ''}>{name}</a>' for name, href in links)
+    nav = foot_nav
     crumbs = ''
     if breadcrumbs:
         items = ''.join(
@@ -114,7 +115,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None, land
 <div>{_logo(root)}<p>Замена и продажа автостёкол в Москве.</p></div>
 <nav aria-label="Меню в подвале">{foot_nav}</nav>
 <div><a class="footer-phone" {call}>{PHONE_TEXT}</a><a href="{WA}">WhatsApp</a><a href="{TG}">Telegram</a>
-<a href="{PARTNER}">Партнёр: lobovoe.su</a><a href="{root}privacy/index.html">Политика обработки персональных данных</a></div>
+<a href="{PARTNER}">Партнёр: lobovoe.su</a><a href="{root}privacy/index.html">Политика обработки персональных данных</a><a href="{root}cookies/index.html">Политика cookie</a><button class="linklike" type="button" data-cookie-settings>Настройки cookie</button></div>
 </div></footer>
 <div class="fab">
 <a class="fab-call" {call} aria-label="Позвонить">{icon("phone")}</a>
@@ -122,8 +123,12 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None, land
 <a class="fab-tg" href="{TG}" aria-label="Telegram">{icon("tg")}</a>
 </div>
 <div class="bottombar"><a class="btn btn-primary" href="{order}" data-quick>Узнать цену</a><a class="btn btn-icon" {call} aria-label="Позвонить">{icon("phone")}</a><a class="btn btn-icon btn-wa" href="{WA}" aria-label="WhatsApp">{icon("wa")}</a></div>{quick}
-<script src="{root}assets/{_JS}"></script>
+<div class="cookie" role="dialog" aria-live="polite" aria-label="Согласие на cookie" hidden>
+<p>Мы используем cookie и Яндекс Метрику, чтобы сайт работал и становился удобнее. Подробнее в <a href="{root}cookies/index.html">политике cookie</a>.</p>
+<div class="cookie-actions"><button class="btn btn-primary" type="button" data-cookie="all">Принять</button><button class="btn btn-ghost" type="button" data-cookie="necessary">Только необходимые</button></div>
+</div>
 {_METRIKA}
+<script src="{root}assets/{_JS}"></script>
 </body>
 </html>
 '''
