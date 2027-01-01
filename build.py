@@ -13,6 +13,14 @@ sys.path.insert(0, str(ROOT / "src"))
 from pages import catalog, home  # noqa: E402
 
 
+# Адреса без расширений: ссылки на «…/index.html» становятся «…/»
+_INDEX_LINK = re.compile(r'href="([^"#]*?)index\.html(#[^"]*)?"')
+
+
+def clean_links(html):
+    return _INDEX_LINK.sub(lambda m: f'href="{m.group(1) or "./"}{m.group(2) or ""}"', html)
+
+
 def main():
     import itertools
     pages = itertools.chain(home.pages(), catalog.pages())
@@ -38,7 +46,7 @@ def main():
         seen.add(path)
         file = OUT / path
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(html, encoding="utf-8")
+        file.write_text(clean_links(html), encoding="utf-8")
         if not re.search(r'<meta[^>]+name=["\']robots["\'][^>]*noindex', html):
             urls.append(f"{DOMAIN}/{path.removesuffix('index.html')}")
 
@@ -48,7 +56,7 @@ def main():
         + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
         + "</urlset>\n", encoding="utf-8")
     (OUT / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nDisallow: /admin.php\nDisallow: /cms.php\nDisallow: /send.php\nDisallow: /promo.php\n\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
+        f"User-agent: *\nAllow: /\nDisallow: /admin$\nDisallow: /cms$\nDisallow: /send$\nDisallow: /promo$\n\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
     (OUT / ".nojekyll").touch()
     # обработчики для хостинга REG.RU (на GitHub Pages не выполняются и не мешают)
     for f in (ROOT / "src" / "server").iterdir():

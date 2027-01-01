@@ -13,6 +13,8 @@ DirectoryIndex index.html
   # один адрес сайта: www.glashub.ru → https://glashub.ru (http → https включено галочкой в ispmanager)
   RewriteCond %{HTTP_HOST} ^www\.glashub\.ru$ [NC]
   RewriteRule ^ https://glashub.ru%{REQUEST_URI} [R=301,L]
+  # чистые адреса служебных страниц
+  RewriteRule ^(admin|cms|send|promo)/?$ $1.php [L,QSA]
 </IfModule>
 <Files "cms.css">
   <IfModule mod_expires.c>

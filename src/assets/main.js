@@ -3,7 +3,7 @@
   // На своём хостинге заявки и таймер скидки идут через сервер; на GitHub Pages и локально — без него
   const SERVER = /^https?:$/.test(location.protocol) && !location.hostname.endsWith('github.io');
   const ROOT_URL = new URL('..', (document.querySelector('script[src*="main.js"]') || {}).src || location.href);
-  const FORM_ENDPOINT = SERVER ? new URL('send.php', ROOT_URL).href : '';
+  const FORM_ENDPOINT = SERVER ? new URL('send', ROOT_URL).href : '';
   const WA = 'https://wa.me/79685818141';
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   document.documentElement.classList.add('js');
@@ -74,7 +74,7 @@
   tickPromo();
   // С сервером таймер привязан к IP: берём более раннее окончание
   if (SERVER) {
-    fetch(new URL('promo.php', ROOT_URL), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+    fetch(new URL('promo', ROOT_URL), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
       if (d && d.end && d.end < promoEnd) {
         promoEnd = d.end;
         try { localStorage.setItem('promoEnd', promoEnd); } catch (e) {}
@@ -237,7 +237,7 @@
     return api;
   }
 
-  // Редактор сайта: /?edit после входа на /admin.php
+  // Редактор сайта: /?edit после входа на /admin
   if (SERVER && new URLSearchParams(location.search).has('edit')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
