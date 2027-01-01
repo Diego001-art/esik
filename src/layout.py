@@ -96,6 +96,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None, land
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description)}">
 <meta name="yandex-verification" content="368d9930246af13e">
+<meta name="yandex-verification" content="9d7afa331b099f04">
 {robots}<meta name="theme-color" content="#15191f">
 <link rel="stylesheet" href="{root}assets/{_CSS}">
 </head>
