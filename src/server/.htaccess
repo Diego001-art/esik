@@ -14,3 +14,14 @@ DirectoryIndex index.html
   RewriteCond %{HTTP_HOST} ^www\.glashub\.ru$ [NC]
   RewriteRule ^ https://glashub.ru%{REQUEST_URI} [R=301,L]
 </IfModule>
+<Files "cms.css">
+  <IfModule mod_expires.c>
+    ExpiresActive Off
+  </IfModule>
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache"
+  </IfModule>
+</Files>
+<FilesMatch "^(cms-lib|cms-apply)\.php$">
+  Require all denied
+</FilesMatch>

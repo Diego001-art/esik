@@ -99,6 +99,7 @@ def render(title, description, body, root, noindex=False, breadcrumbs=None, land
 <meta name="yandex-verification" content="9d7afa331b099f04">
 {robots}<meta name="theme-color" content="#15191f">
 <link rel="stylesheet" href="{root}assets/{_CSS}">
+<link rel="stylesheet" href="{root}cms.css">
 </head>
 <body>
 <a class="skip" href="#main">К содержимому</a>

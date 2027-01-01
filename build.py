@@ -48,11 +48,13 @@ def main():
         + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
         + "</urlset>\n", encoding="utf-8")
     (OUT / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
+        f"User-agent: *\nAllow: /\nDisallow: /admin.php\nDisallow: /cms.php\nDisallow: /send.php\nDisallow: /promo.php\n\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
     (OUT / ".nojekyll").touch()
     # обработчики для хостинга REG.RU (на GitHub Pages не выполняются и не мешают)
     for f in (ROOT / "src" / "server").iterdir():
         shutil.copy(f, OUT / f.name)
+    # правки из редактора сайта: на хостинге этот файл пишет cms.php, выкладка его не перезаписывает
+    (OUT / "cms.css").write_text("/* правки из редактора сайта */\n", encoding="utf-8")
     print(f"Готово: {len(seen)} страниц, в sitemap {len(urls)} -> {OUT}")
 
 

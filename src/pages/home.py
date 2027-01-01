@@ -1,5 +1,7 @@
 """Главная и политика персональных данных."""
 import json
+import zlib
+import re
 import math
 from urllib.parse import quote
 
@@ -137,11 +139,11 @@ def _showroom():
     return f'''<section id="hero" class="showroom">
 <nav class="dots" aria-label="Разделы страницы">{dots}</nav><span class="dots right" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 <div class="stage">
-<div class="plate"><span class="word" aria-hidden="true">{first[3]}</span></div>
+<div class="plate"><span class="word" aria-hidden="true" data-edit="slide-word">{first[3]}</span></div>
 <div class="car-view"><img src="assets/img/car.webp" alt="Красный спорткар, вид сверху" width="1460" height="700" fetchpriority="high">
 <svg viewBox="0 0 1460 700" aria-hidden="true">{zones}</svg></div>
 </div>
-<div class="caption" aria-live="polite"><h1>{first[4]}</h1><p>{first[5]}</p>
+<div class="caption" aria-live="polite"><h1 data-edit="slide-title">{first[4]}</h1><p data-edit="slide-text">{first[5]}</p>
 <a class="btn btn-primary" href="#order" data-glass="Лобовое">Узнать цену со скидкой 10%</a></div>
 {dial}
 </section>'''
@@ -185,8 +187,8 @@ def _home():
     return "".join([
         hero,
         '<section class="trust" aria-label="Почему мы"><div class="container"><ul>'
-        '<li><b>5 лет</b>гарантия на работу</li><li><b>17</b>установочных центров по Москве</li>'
-        '<li><b>от 700 ₽</b>выезд мастера к вам</li><li><b>Под ключ</b>стекло, установка и материалы в цене</li>'
+        '<li><b>5 лет</b><span>гарантия на работу</span></li><li><b>17</b><span>установочных центров по Москве</span></li>'
+        '<li><b>от 700 ₽</b><span>выезд мастера к вам</span></li><li><b>Под ключ</b><span>стекло, установка и материалы в цене</span></li>'
         '</ul></div></section>',
         _section("order", "Получите цену и скидку 10%", "Менеджер свяжется с вами в ближайшее время.", order, "alt order"),
         _section("prices", "Цены под ключ", "Стекло, установка и материалы включены.", offers + tiers, "alt"),
@@ -195,6 +197,28 @@ def _home():
         _section("centers", "17 установочных центров по Москве", "Выберите свой округ.", centers),
         f'<script type="application/ld+json">{ld}</script>',
     ])
+
+
+# Тексты, которые можно править в редакторе сайта (cms.php): у каждого свой ключ data-edit
+_EDITABLE = re.compile(r'<(h1|h2|h3|p|li|b|em|a|small|summary|span)((?:\s[^>]*)?)>([^<]+)</\1>')
+_NO_EDIT_TEXTS = {"Узнать цену со скидкой 10%", "Узнайте цену со скидкой 10%", "Получите цену и скидку 10%"}
+
+
+def editable(page):
+    start, end = page.index('<main id="main">'), page.index('</main>')
+    main = page[start:end]
+    skip = [m.span() for m in re.finditer(r'<(svg|form|script)\b.*?</\1>', main, re.S)]
+
+    def tag(m):
+        if any(a <= m.start() < b for a, b in skip):
+            return m.group(0)
+        name, attrs, text = m.groups()
+        if 'data-edit' in attrs or not text.strip() or text.strip() in _NO_EDIT_TEXTS:
+            return m.group(0)
+        key = "e%08x" % zlib.crc32(f"{name}|{text.strip()}".encode())
+        return f'<{name}{attrs} data-edit="{key}">{text}</{name}>'
+
+    return page[:start] + _EDITABLE.sub(tag, main) + page[end:]
 
 
 def pages():
@@ -218,7 +242,7 @@ def pages():
         ("cookies/index.html", render("Политика использования cookie | Новое Автостекло",
                                       "Какие cookie использует сайт «Новое Автостекло» и как изменить выбор.",
                                       cookies, "../", noindex=True)),
-        ("index.html", render(TITLE, DESCRIPTION, _home(), "", landing=True)),
+        ("index.html", editable(render(TITLE, DESCRIPTION, _home(), "", landing=True))),
         ("privacy/index.html", render("Политика обработки персональных данных | Новое Автостекло",
                                       "Политика обработки персональных данных сервиса «Новое Автостекло».",
                                       privacy, "../", noindex=True)),
