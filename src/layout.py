@@ -38,6 +38,7 @@ def lead_form(car_prefill='', glass_prefill=''):
 <label class="wide car-text">Марка, модель и год<input name="car" value="{escape(car_prefill)}" placeholder="Например, Toyota Camry 2019" required></label>
 <label class="wide">Какое стекло<select name="glass">{options(glasses, chosen)}</select></label>
 <label class="wide">Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" pattern="[0-9+() \\-]{{10,20}}" required></label>
+<label class="hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label>
 <button class="btn btn-primary wide" type="submit">Узнать цену со скидкой 10%</button>
 <p class="form-status wide" role="status">Заявка откроется в WhatsApp</p>
 <p class="consent wide">Отправляя заявку, вы даёте согласие на <a href="__ROOT__privacy/index.html">обработку персональных данных</a>.</p>

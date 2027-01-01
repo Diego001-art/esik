@@ -50,6 +50,9 @@ def main():
     (OUT / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
     (OUT / ".nojekyll").touch()
+    # обработчики для хостинга REG.RU (на GitHub Pages не выполняются и не мешают)
+    for f in (ROOT / "src" / "server").iterdir():
+        shutil.copy(f, OUT / f.name)
     print(f"Готово: {len(seen)} страниц, в sitemap {len(urls)} -> {OUT}")
 
 

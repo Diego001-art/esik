@@ -1,0 +1,83 @@
+# Сборка сайта и выкладка на хостинг REG.RU по SSH при каждом изменении в main.
+# Нужные секреты (Settings → Secrets and variables → Actions):
+#   REG_HOST      IP-адрес или имя сервера хостинга
+#   REG_USER      логин хостинга (u1234567)
+#   REG_PATH      папка сайта от домашней папки, например www/lobash.ru
+#   REG_PASSWORD  пароль SSH (или вместо него REG_SSH_KEY — закрытый ключ)
+# Для заявок (хотя бы одно):
+#   TG_BOT_TOKEN + TG_CHAT_ID  — заявки в Telegram
+#   LEADS_EMAIL               — заявки на почту
+name: Выкладка на REG.RU
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-regru
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      REG_HOST: ${{ secrets.REG_HOST }}
+      REG_USER: ${{ secrets.REG_USER }}
+      REG_PATH: ${{ secrets.REG_PATH }}
+      REG_PASSWORD: ${{ secrets.REG_PASSWORD }}
+      REG_SSH_KEY: ${{ secrets.REG_SSH_KEY }}
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+      LEADS_EMAIL: ${{ secrets.LEADS_EMAIL }}
+    steps:
+      - name: Проверка настроек
+        id: check
+        run: |
+          if [ -z "$REG_HOST" ] || [ -z "$REG_USER" ] || [ -z "$REG_PATH" ]; then
+            echo "::notice::Секреты REG_HOST, REG_USER, REG_PATH не заданы — выкладка пропущена"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.skip != '1'
+
+      - uses: actions/setup-python@v5
+        if: steps.check.outputs.skip != '1'
+        with:
+          python-version: "3.12"
+
+      - name: Сборка
+        if: steps.check.outputs.skip != '1'
+        run: python build.py
+
+      - name: Выкладка
+        if: steps.check.outputs.skip != '1'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keyscan -H "$REG_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          if [ -n "$REG_SSH_KEY" ]; then
+            printf '%s\n' "$REG_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+            SSH="ssh -i $HOME/.ssh/deploy_key"
+          else
+            sudo apt-get install -y -qq sshpass >/dev/null
+            export SSHPASS="$REG_PASSWORD"
+            SSH="sshpass -e ssh"
+          fi
+          TARGET="$REG_USER@$REG_HOST"
+
+          $SSH "$TARGET" "mkdir -p '$REG_PATH'"
+          # только изменения; файлы хостинга (.well-known для SSL) не трогаем
+          rsync -rlz --delete --exclude='.well-known/' --exclude='CNAME' --exclude='.nojekyll' \
+            -e "$SSH" docs/ "$TARGET:$REG_PATH/"
+
+          # настройки заявок кладём уровнем выше папки сайта: из интернета их не открыть
+          if [ -n "$TG_BOT_TOKEN$LEADS_EMAIL" ]; then
+            jq -n --arg t "$TG_BOT_TOKEN" --arg c "$TG_CHAT_ID" --arg m "$LEADS_EMAIL" \
+              '{tg_token:$t, tg_chat:$c, mail_to:$m}' > form-config.json
+            $SSH "$TARGET" "umask 077; cat > '$REG_PATH/../form-config.json'" < form-config.json
+            rm form-config.json
+          fi
+          echo "::notice::Сайт выложен в $REG_PATH"
